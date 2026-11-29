@@ -1,0 +1,7 @@
+pakem:
+  version: "1.2.0"
+checks:
+  test: "false"
+  lint: "true"
+  format: "true"
+  build: "true"
