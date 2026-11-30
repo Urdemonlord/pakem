@@ -1,49 +1,49 @@
-# Temuan 004: IRIS fungsi panjang
+# Finding 004: IRIS long functions
 
-- Sumber: `~/workspace/validation/iris.md` bagian 4.4
-- Tanggal validasi: 29 Nov 2026
-- Pakem saat temuan: v1.2.0
-- Repo yang dinilai: `Urdemonlord/irisproject`, clone `~/workspace/iris-work/irisproject`, main `6e903c7d` (v0.5.0)
-- Aturan terkait: Pakem seksi 3 Clean Code
-- Catatan istilah: istilah kanonik di file ini adalah "temuan". Nama direktori penyimpanan (`incidents/`) adalah nama lama dan bukan istilah yang dipakai di isi file ini.
+- Source: `~/workspace/validation/iris.md` section 4.4
+- Validation date: 29 Nov 2026
+- Pakem version at finding: v1.2.0
+- Evaluated repo: `Urdemonlord/irisproject`, clone `~/workspace/iris-work/irisproject`, main `6e903c7d` (v0.5.0)
+- Related rule: Pakem section 3 Clean Code
+- Terminology note: The canonical term in this file is "Finding" (Indonesian: temuan). The storage directory (`memory/incidents/`) keeps the PLAN section 4 name, decided by Arya 30 Nov 2026.
 
-## Masalah yang ditemukan
+## Problem
 
-Sejumlah fungsi jauh lebih panjang dari satu layar. Pakem seksi 1 menyebut fungsi lebih panjang dari satu layar sebagai sinyal untuk membelah, bukan larangan keras. Temuan ini dinilai sebagai pelanggaran ringan sampai sedang, paling tajam di `set_catch_all` dan `create_alias` yang mencampur validasi, tulis server, dan rekonsiliasi mirror dalam satu fungsi. `apps/api/src/main.rs` sendiri 4380 baris dengan 88 fungsi async, dan `apps/web/src/main.ts` 3650 baris.
+Several functions are far longer than one screen. Pakem section 1 names a function longer than one screen as a signal to split, not a hard ban. This finding is rated a light to medium violation, sharpest in `set_catch_all` and `create_alias`, which mix validation, server writes, and mirror reconciliation in a single function. `apps/api/src/main.rs` alone is 4380 lines with 88 async functions, and `apps/web/src/main.ts` is 3650 lines.
 
-## Akar penyebab
+## Root cause
 
-Fungsi tumbuh dengan mencampur beberapa tugas dalam satu badan fungsi, mis. validasi, tulis server, dan rekonsiliasi mirror di `set_catch_all` dan `create_alias`, tanpa dibelah saat bertambah. Penyebab pastinya per fungsi tidak ditelusuri lebih jauh oleh validasi, yang menilai hanya bentuk kodenya terhadap aturan seksi 3.
+Functions grew by mixing several jobs in one function body, for example validation, server writes, and mirror reconciliation in `set_catch_all` and `create_alias`, without being split as they grew. The exact cause per function was not traced further by the validation, which judged only the shape of the code against the section 3 rule.
 
-## Proyek dan lingkungan yang terdampak
+## Affected project and environment
 
-- Proyek: IRIS (self-hosted email), repo `Urdemonlord/irisproject`, main `6e903c7d`
-- Lingkungan: kode non-test di `apps/api/src` dan `crates/mail/src`, plus `apps/web/src/main.ts`. Test helper seperti `fake_jmap` dan `fake_mgmt` dikeluarkan dari hitungan.
+- Project: IRIS (self-hosted email), repo `Urdemonlord/irisproject`, main `6e903c7d`
+- Environment: non-test code in `apps/api/src` and `crates/mail/src`, plus `apps/web/src/main.ts`. Test helpers such as `fake_jmap` and `fake_mgmt` are excluded from the count.
 
-## Solusi yang dicoba
+## Tried solutions
 
-Belum ada yang dicoba, validasi hanya observasi. Tidak ada rekomendasi perbaikan spesifik untuk temuan ini di laporan validasi selain penilaian umum bahwa fungsi-fungsi ini sinyal untuk dibelah.
+Nothing has been tried; the validation was observation only. There is no specific fix recommendation for this finding in the validation report beyond the general judgment that these functions are a signal to split.
 
-## Bukti pengujian
+## Test evidence
 
-- `apps/api/src/main.rs:718`, `login`, 194 baris
-- `apps/api/src/main.rs:189`, `main`, 315 baris (wiring startup, sebagian besar deklaratif)
-- `apps/api/src/aliases.rs:689`, `set_catch_all`, 232 baris
-- `apps/api/src/aliases.rs:243`, `create_alias`, 166 baris
-- `apps/api/src/aliases.rs:409`, `delete_alias`, 124 baris
-- `crates/mail/src/lib.rs:990`, `put_filter_script`, 112 baris
-- `crates/mail/src/lib.rs:103`, `new_mail_count`, 107 baris
-- `crates/mail/src/lib.rs:1655`, `detail_from_email`, 104 baris
-- `apps/api/src/main.rs` 4380 baris dengan 88 fungsi async, `apps/web/src/main.ts` 3650 baris
+- `apps/api/src/main.rs:718`, `login`, 194 lines
+- `apps/api/src/main.rs:189`, `main`, 315 lines (startup wiring, mostly declarative)
+- `apps/api/src/aliases.rs:689`, `set_catch_all`, 232 lines
+- `apps/api/src/aliases.rs:243`, `create_alias`, 166 lines
+- `apps/api/src/aliases.rs:409`, `delete_alias`, 124 lines
+- `crates/mail/src/lib.rs:990`, `put_filter_script`, 112 lines
+- `crates/mail/src/lib.rs:103`, `new_mail_count`, 107 lines
+- `crates/mail/src/lib.rs:1655`, `detail_from_email`, 104 lines
+- `apps/api/src/main.rs` is 4380 lines with 88 async functions, `apps/web/src/main.ts` is 3650 lines
 
-## Efek samping
+## Side effects
 
-Tidak ada efek samping yang teramati, karena tidak ada perubahan yang diterapkan. Tidak ada bukti bahwa panjang fungsi ini pernah menyebabkan bug, yang dinilai hanya bentuk kodenya.
+No side effects were observed, because no change was applied. There is no evidence that the length of these functions ever caused a bug; only the shape of the code was judged.
 
-## Versi aturan yang berubah
+## Changed rule version
 
-Tidak ada, aturan saat temuan adalah Pakem v1.2.0, belum ada adaptasi.
+None; the rule version at the finding is Pakem v1.2.0, no adaptation yet.
 
-## Cara rollback
+## Rollback way
 
-Tidak berlaku, belum ada perubahan yang diterapkan.
+Not applicable; no change was applied.

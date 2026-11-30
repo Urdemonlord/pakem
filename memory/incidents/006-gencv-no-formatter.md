@@ -1,46 +1,46 @@
-# Temuan 006: GenCV tanpa formatter
+# Finding 006: GenCV without a formatter
 
-- Sumber: `~/workspace/validation/gencv.md` bagian 3.2
-- Tanggal validasi: 29 Nov 2026, sekitar 18:50-19:15 WIB
-- Pakem saat temuan: v1.2.0
-- Repo yang dinilai: `Urdemonlord/GenCV`, clone `~/workspace/gencv-sandbox`, branch `main`, commit `3d5395f9631a35a1d59fc643bc7d55aa38e2bc0b`
-- Aturan terkait: Pakem seksi 1 Continuous integration
-- Catatan istilah: istilah kanonik di file ini adalah "temuan". Nama direktori penyimpanan (`incidents/`) adalah nama lama dan bukan istilah yang dipakai di isi file ini.
+- Source: `~/workspace/validation/gencv.md` section 3.2
+- Validation date: 29 Nov 2026, around 18:50-19:15 WIB
+- Pakem version at finding: v1.2.0
+- Evaluated repo: `Urdemonlord/GenCV`, clone `~/workspace/gencv-sandbox`, branch `main`, commit `3d5395f9631a35a1d59fc643bc7d55aa38e2bc0b`
+- Related rule: Pakem section 1 Continuous integration
+- Terminology note: The canonical term in this file is "Finding" (Indonesian: temuan). The storage directory (`memory/incidents/`) keeps the PLAN section 4 name, decided by Arya 30 Nov 2026.
 
-## Masalah yang ditemukan
+## Problem
 
-GenCV tidak punya formatter. Tidak ada konfigurasi Prettier (`.prettierrc` atau sejenis) di repo, dan tidak ada script format di `package.json` root maupun `apps/web/package.json`. `.github/workflows/ci.yml` menjalankan lint, type-check, test, build, dan test:e2e, tanpa langkah format. Slot format pakem-check tidak pernah bisa jalan di proyek ini, dan `pakem.yaml` GenCV tidak mendeklarasikan check format, sesuai aturan adapter ("when the project has one"). Ini pelanggaran struktural yang murah diperbaiki.
+GenCV has no formatter. There is no Prettier configuration (`.prettierrc` or similar) in the repo, and no format script in the root `package.json` or in `apps/web/package.json`. `.github/workflows/ci.yml` runs lint, type-check, test, build, and test:e2e, with no format step. The format slot of pakem-check can never run in this project, and GenCV's `pakem.yaml` does not declare a format check, per the adapter rule ("when the project has one"). This is a structural violation that is cheap to fix.
 
-## Akar penyebab
+## Root cause
 
-Formatter tidak pernah ditambahkan ke proyek. Apakah format kode dijaga oleh aturan lain (mis. ESLint saja) tidak diketahui, yang pasti tidak ada gate format yang bisa gagal.
+A formatter was never added to the project. Whether code formatting is guarded by another rule (for example ESLint alone) is unknown; what is certain is that there is no format gate that can fail.
 
-## Proyek dan lingkungan yang terdampak
+## Affected project and environment
 
-- Proyek: GenCV, repo `Urdemonlord/GenCV`, main `3d5395f9631a35a1d59fc643bc7d55aa38e2bc0b`
-- Lingkungan: semua PR, karena setiap PR lewat CI tanpa langkah format, dan seluruh kode `apps/web`
-- Check lain tetap hijau di validasi: test 211 passed 21 skipped, ESLint `--max-warnings 0` exit 0, `tsc --noEmit` exit 0, `next build` 32 halaman statis exit 0
+- Project: GenCV, repo `Urdemonlord/GenCV`, main `3d5395f9631a35a1d59fc643bc7d55aa38e2bc0b`
+- Environment: every PR, because every PR goes through CI without a format step, and all of the `apps/web` code
+- Other checks stayed green in the validation: test 211 passed 21 skipped, ESLint `--max-warnings 0` exit 0, `tsc --noEmit` exit 0, `next build` 32 static pages exit 0
 
-## Solusi yang dicoba
+## Tried solutions
 
-Belum ada yang dicoba, validasi hanya observasi. Tidak ada konfigurasi formatter yang ditambahkan saat validasi.
+Nothing has been tried; the validation was observation only. No formatter configuration was added during the validation.
 
-## Bukti pengujian
+## Test evidence
 
-- Tidak ada konfigurasi Prettier (`.prettierrc` atau sejenis) di repo
-- Tidak ada script format di `package.json` root maupun `apps/web/package.json`
-- `.github/workflows/ci.yml` menjalankan lint, type-check, test, build, dan test:e2e, tanpa langkah format
-- `pakem.yaml` GenCV tidak mendeklarasikan check format
-- Verdict klaim di laporan validasi: PARTIAL
+- No Prettier configuration (`.prettierrc` or similar) in the repo
+- No format script in the root `package.json` or in `apps/web/package.json`
+- `.github/workflows/ci.yml` runs lint, type-check, test, build, and test:e2e, with no format step
+- GenCV's `pakem.yaml` does not declare a format check
+- Claim verdict in the validation report: PARTIAL
 
-## Efek samping
+## Side effects
 
-Tidak ada efek samping yang teramati, karena tidak ada perubahan yang diterapkan. Efek yang dicatat laporan validasi: format check yang hilang membuat slot format pakem-check tidak pernah jalan, jadi konsistensi format tidak punya gate yang bisa gagal.
+No side effects were observed, because no change was applied. The effect recorded in the validation report: the missing format check means the format slot of pakem-check never runs, so format consistency has no gate that can fail.
 
-## Versi aturan yang berubah
+## Changed rule version
 
-Tidak ada, aturan saat temuan adalah Pakem v1.2.0, belum ada adaptasi.
+None; the rule version at the finding is Pakem v1.2.0, no adaptation yet.
 
-## Cara rollback
+## Rollback way
 
-Tidak berlaku, belum ada perubahan yang diterapkan.
+Not applicable; no change was applied.

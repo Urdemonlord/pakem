@@ -1,48 +1,48 @@
-# Temuan 002: IRIS 10 literal password di kode test
+# Finding 002: IRIS 10 literal passwords in test code
 
-- Sumber: `~/workspace/validation/iris.md` bagian 4.2
-- Tanggal validasi: 29 Nov 2026
-- Pakem saat temuan: v1.2.0
-- Repo yang dinilai: `Urdemonlord/irisproject`, clone `~/workspace/iris-work/irisproject`, main `6e903c7d` (v0.5.0)
-- Aturan terkait: Pakem seksi 10 Security
-- Catatan istilah: istilah kanonik di file ini adalah "temuan". Nama direktori penyimpanan (`incidents/`) adalah nama lama dan bukan istilah yang dipakai di isi file ini.
+- Source: `~/workspace/validation/iris.md` section 4.2
+- Validation date: 29 Nov 2026
+- Pakem version at finding: v1.2.0
+- Evaluated repo: `Urdemonlord/irisproject`, clone `~/workspace/iris-work/irisproject`, main `6e903c7d` (v0.5.0)
+- Related rule: Pakem section 10 Security
+- Terminology note: The canonical term in this file is "Finding" (Indonesian: temuan). The storage directory (`memory/incidents/`) keeps the PLAN section 4 name, decided by Arya 30 Nov 2026.
 
-## Masalah yang ditemukan
+## Problem
 
-Ada 10 literal password di kode test, tersebar di 4 file, semua di dalam modul test. Pakem seksi 10 melarang literal secret di kode test, bahkan yang palsu, dan memerintahkan merakit string dari bagian-bagian. Tim IRIS sudah tahu sebagian, `linked_mailboxes.rs:649` berkomentar bahwa GitGuardian menandai literal `password: "..."` dan di tempat lain string sudah dirakit, tapi 10 literal di bawah ini masih tersisa. GitGuardian CI dilaporkan lolos di PR #53 walau literal ini ada, jadi scanner evidently mentolerir nilai-nilai ini, tapi aturan Pakem tetap dilanggar apa adanya.
+There are 10 literal passwords in test code, spread across 4 files, all inside test modules. Pakem section 10 forbids literal secrets in test code, even fake ones, and orders strings to be assembled from parts. The IRIS team already knew part of it: `linked_mailboxes.rs:649` comments that GitGuardian flags the literal `password: "..."`, and elsewhere strings are already assembled, but the 10 literals below remain. GitGuardian CI was reported green on PR #53 even though these literals exist, so the scanner evidently tolerates these values, but the Pakem rule is still violated as it stands.
 
-## Akar penyebab
+## Root cause
 
-Literal ditulis langsung saat menulis test, dan pola rakit-string yang sudah dipakai sebagian di `linked_mailboxes.rs` belum diterapkan merata ke semua file test. Ini pelanggaran mekanis, bukan desain.
+The literals were written directly when writing tests, and the string-assembly pattern already used in part of `linked_mailboxes.rs` has not been applied evenly to all test files. This is a mechanical violation, not a design one.
 
-## Proyek dan lingkungan yang terdampak
+## Affected project and environment
 
-- Proyek: IRIS (self-hosted email), repo `Urdemonlord/irisproject`, main `6e903c7d`
-- Lingkungan: kode test di `apps/api/src`, 4 file
-- Tidak ada secret ter-commit di luar test, `git ls-files` hanya menemukan `.env.example` (placeholder) dan file `packaging/*/versions*.env` (pin versi, bukan kredensial)
+- Project: IRIS (self-hosted email), repo `Urdemonlord/irisproject`, main `6e903c7d`
+- Environment: test code in `apps/api/src`, 4 files
+- No secret is committed outside tests; `git ls-files` only found `.env.example` (a placeholder) and `packaging/*/versions*.env` files (version pins, not credentials)
 
-## Solusi yang dicoba
+## Tried solutions
 
-Belum ada yang dicoba, validasi hanya observasi. Perbaikan yang direkomendasikan laporan validasi adalah merakit 10 literal password dari bagian-bagian dengan pola yang sudah dipakai sebagian di `linked_mailboxes.rs`. Perbaikan itu belum dilakukan saat file ini ditulis.
+Nothing has been tried; the validation was observation only. The fix recommended in the validation report is to assemble the 10 literal passwords from parts using the pattern already used in part of `linked_mailboxes.rs`. That fix had not been done when this file was written.
 
-## Bukti pengujian
+## Test evidence
 
 - `apps/api/src/aliases.rs:1309`, `stalwart_admin_password: "admin-pass"`
 - `apps/api/src/audit.rs:585`, `password: "alice-pass"`
 - `apps/api/src/audit.rs:623`, `password: "wrong-pass"`
-- `apps/api/src/linked_mailboxes.rs:771,784,813,910,923`, lima kali `"whatever"` dan sekali `"pass"`
+- `apps/api/src/linked_mailboxes.rs:771,784,813,910,923`, five times `"whatever"` and once `"pass"`
 - `apps/api/src/main.rs:4232`, `password: "secret"`
-- Total 10 kemunculan di 4 file, semua di dalam modul test
-- Verdict klaim terkait di laporan validasi: VERIFIED untuk klaim tidak ada secret ter-commit, temuan ini sendiri dicatat sebagai pelanggaran seksi 10
+- Total 10 occurrences in 4 files, all inside test modules
+- Claim verdict in the validation report: VERIFIED for the claim that no secret is committed; this finding itself is recorded as a section 10 violation
 
-## Efek samping
+## Side effects
 
-Tidak ada efek samping yang teramati, karena tidak ada perubahan yang diterapkan. Efek samping yang sudah diketahui dari riwayat proyek: GitGuardian menandai literal `password: "..."` bahkan di kode test (lihat `linked_mailboxes.rs:649`), jadi literal yang tersisa berisiko memicu peringatan scanner yang sama.
+No side effects were observed, because no change was applied. A side effect already known from project history: GitGuardian flags the literal `password: "..."` even in test code (see `linked_mailboxes.rs:649`), so the remaining literals risk triggering the same scanner warnings.
 
-## Versi aturan yang berubah
+## Changed rule version
 
-Tidak ada, aturan saat temuan adalah Pakem v1.2.0, belum ada adaptasi.
+None; the rule version at the finding is Pakem v1.2.0, no adaptation yet.
 
-## Cara rollback
+## Rollback way
 
-Tidak berlaku, belum ada perubahan yang diterapkan.
+Not applicable; no change was applied.

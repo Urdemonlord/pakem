@@ -1,46 +1,46 @@
-# Temuan 001: IRIS tanpa aggregate root dan single apply path
+# Finding 001: IRIS without an aggregate root and a single apply path
 
-- Sumber: `~/workspace/validation/iris.md` bagian 4.1, dan klaim kedua di bagian 3
-- Tanggal validasi: 29 Nov 2026
-- Pakem saat temuan: v1.2.0
-- Repo yang dinilai: `Urdemonlord/irisproject`, clone `~/workspace/iris-work/irisproject`, main `6e903c7d` (v0.5.0)
-- Aturan terkait: Pakem seksi 2 DDD
-- Catatan istilah: istilah kanonik di file ini adalah "temuan". Nama direktori penyimpanan (`incidents/`) adalah nama lama dan bukan istilah yang dipakai di isi file ini.
+- Source: `~/workspace/validation/iris.md` section 4.1, and the second claim in section 3
+- Validation date: 29 Nov 2026
+- Pakem version at finding: v1.2.0
+- Evaluated repo: `Urdemonlord/irisproject`, clone `~/workspace/iris-work/irisproject`, main `6e903c7d` (v0.5.0)
+- Related rule: Pakem section 2 DDD
+- Terminology note: The canonical term in this file is "Finding" (Indonesian: temuan). The storage directory (`memory/incidents/`) keeps the PLAN section 4 name, decided by Arya 30 Nov 2026.
 
-## Masalah yang ditemukan
+## Problem
 
-IRIS tidak punya aggregate root dan tidak punya single apply path. Semua jalur tulis di 20 file `apps/api/src` memanggil `sqlx` langsung dari handler. State persisten adalah SQLite dengan 16 migrasi (`migrations/001` sampai `016_aliases_restrict.sql`), tanpa satu pun penjaga invariant terpusat. Tidak ada fungsi `apply` atau pola snapshot, mutate, save, restore di repo manapun. Temuan ini bersifat pervasive, seluruh permukaan tulis terdampak.
+IRIS has no aggregate root and no single apply path. Every write path in the 20 files under `apps/api/src` calls `sqlx` directly from the handler. Persistent state is SQLite with 16 migrations (`migrations/001` through `016_aliases_restrict.sql`), without a single centralized invariant guard. There is no `apply` function or snapshot, mutate, save, restore pattern anywhere in the repo. This finding is pervasive; the entire write surface is affected.
 
-## Akar penyebab
+## Root cause
 
-Codebase IRIS lahir sebelum Pakem, jadi struktur DDD dengan aggregate root tidak pernah dirancang sejak awal. Aturannya jelas, yang sulit adalah biayanya, karena ini retrofit struktural, bukan perbaikan drive-by, dan butuh keputusan desain Arya. Apakah ada rencana desain sebelumnya untuk mengenalkan apply path tidak diketahui, karena tidak ada jejaknya di repo.
+The IRIS codebase predates Pakem, so a DDD structure with an aggregate root was never designed from the start. The rule is clear; the hard part is the cost, because this is a structural retrofit, not a drive-by fix, and it needs a design decision from Arya. Whether any prior design plan to introduce an apply path exists is unknown, because there is no trace of one in the repo.
 
-## Proyek dan lingkungan yang terdampak
+## Affected project and environment
 
-- Proyek: IRIS (self-hosted email), repo `Urdemonlord/irisproject`, main `6e903c7d`
-- Lingkungan: seluruh permukaan tulis API, 20 file di `apps/api/src`, SQLite dengan 16 migrasi
-- Transaksi hanya ad hoc di 3 tempat, jadi sebagian besar tulis tidak berada dalam satu jalur yang dijaga
+- Project: IRIS (self-hosted email), repo `Urdemonlord/irisproject`, main `6e903c7d`
+- Environment: the entire API write surface, 20 files in `apps/api/src`, SQLite with 16 migrations
+- Transactions exist ad hoc in only 3 places, so most writes are not on a single guarded path
 
-## Solusi yang dicoba
+## Tried solutions
 
-Belum ada yang dicoba, validasi hanya observasi. Validasi ini mencatat temuan sebagai gap di suplemen seksi 3 dan merekomendasikan Arya memutuskan apakah retrofit satu apply path masuk scope Pakem v2.0 atau dicatat sebagai pengecualian berjangka. Keputusan itu belum dibuat saat file ini ditulis.
+Nothing has been tried; the validation was observation only. The validation records this finding as a gap in the section 3 supplement and recommends Arya decide whether retrofitting a single apply path is in scope for Pakem v2.0 or recorded as a time-boxed exception. That decision had not been made when this file was written.
 
-## Bukti pengujian
+## Test evidence
 
-- `crates/database/src/lib.rs:6-33`, `init_pool` hanya membuat pool dan menjalankan `sqlx::migrate!`, tidak ada tipe repository
-- Handler di `apps/api/src` memanggil `sqlx::query` langsung, transaksi hanya ad hoc di 3 tempat (`integration_apps.rs:286`, `linked_mailboxes.rs:103,299`, `main.rs:922`)
-- Tidak ada fungsi `apply` atau pola snapshot, mutate, save, restore di repo manapun
-- 16 migrasi SQLite, `migrations/001` sampai `016_aliases_restrict.sql`
-- Verdict klaim di laporan validasi: VERIFIED
+- `crates/database/src/lib.rs:6-33`, `init_pool` only creates a pool and runs `sqlx::migrate!`, no repository type
+- Handlers in `apps/api/src` call `sqlx::query` directly; transactions exist ad hoc in only 3 places (`integration_apps.rs:286`, `linked_mailboxes.rs:103,299`, `main.rs:922`)
+- No `apply` function or snapshot, mutate, save, restore pattern anywhere in the repo
+- 16 SQLite migrations, `migrations/001` through `016_aliases_restrict.sql`
+- Claim verdict in the validation report: VERIFIED
 
-## Efek samping
+## Side effects
 
-Tidak ada efek samping yang teramati, karena tidak ada perubahan yang diterapkan. Risiko yang dicatat laporan validasi: tanpa penjaga invariant terpusat, invariant domain hanya dijaga oleh disiplin tiap handler, jadi pelanggaran invariant bisa masuk lewat jalur tulis mana pun.
+No side effects were observed, because no change was applied. The risk recorded in the validation report: without a centralized invariant guard, domain invariants are guarded only by the discipline of each handler, so an invariant violation can enter through any write path.
 
-## Versi aturan yang berubah
+## Changed rule version
 
-Tidak ada, aturan saat temuan adalah Pakem v1.2.0, belum ada adaptasi.
+None; the rule version at the finding is Pakem v1.2.0, no adaptation yet.
 
-## Cara rollback
+## Rollback way
 
-Tidak berlaku, belum ada perubahan yang diterapkan.
+Not applicable; no change was applied.

@@ -1,46 +1,46 @@
-# Temuan 005: GenCV saveDocument non-atomik
+# Finding 005: GenCV saveDocument is non-atomic
 
-- Sumber: `~/workspace/validation/gencv.md` bagian 3.1
-- Tanggal validasi: 29 Nov 2026, sekitar 18:50-19:15 WIB
-- Pakem saat temuan: v1.2.0
-- Repo yang dinilai: `Urdemonlord/GenCV`, clone `~/workspace/gencv-sandbox`, branch `main`, commit `3d5395f9631a35a1d59fc643bc7d55aa38e2bc0b`
-- Aturan terkait: Pakem seksi 2 DDD
-- Catatan istilah: istilah kanonik di file ini adalah "temuan". Nama direktori penyimpanan (`incidents/`) adalah nama lama dan bukan istilah yang dipakai di isi file ini.
+- Source: `~/workspace/validation/gencv.md` section 3.1
+- Validation date: 29 Nov 2026, around 18:50-19:15 WIB
+- Pakem version at finding: v1.2.0
+- Evaluated repo: `Urdemonlord/GenCV`, clone `~/workspace/gencv-sandbox`, branch `main`, commit `3d5395f9631a35a1d59fc643bc7d55aa38e2bc0b`
+- Related rule: Pakem section 2 DDD
+- Terminology note: The canonical term in this file is "Finding" (Indonesian: temuan). The storage directory (`memory/incidents/`) keeps the PLAN section 4 name, decided by Arya 30 Nov 2026.
 
-## Masalah yang ditemukan
+## Problem
 
-`saveDocument` menulis dokumen lalu menulis index dalam dua langkah terpisah, tanpa snapshot dan tanpa pemulihan kalau langkah kedua gagal. `deleteDocument` punya pola yang sama, hapus dokumen lalu tulis ulang index. Tidak ada tipe aggregate root atau repository di `apps/web/lib/cv/`. Penyimpanan lokal adalah fungsi bebas `saveDocument`, `loadDocument`, `listDocuments`. Ini pelanggaran terpenting di validasi GenCV karena seksi 2 bersifat Conditional dan kondisinya terpenuhi (GenCV punya domain dan persistent state), dan karena Ponytail secara eksplisit melarang memotong atomicity repository.
+`saveDocument` writes the document and then writes the index in two separate steps, without a snapshot and without recovery if the second step fails. `deleteDocument` follows the same pattern, deleting the document and then rewriting the index. There is no aggregate root or repository type in `apps/web/lib/cv/`. Local storage is free functions `saveDocument`, `loadDocument`, `listDocuments`. This is the most important violation in the GenCV validation because section 2 is Conditional and its condition is met (GenCV has a domain and persistent state), and because Ponytail explicitly forbids cutting repository atomicity.
 
-## Akar penyebab
+## Root cause
 
-Penyimpanan lokal ditulis sebagai fungsi bebas dua langkah tanpa satu apply path yang atomik. Pola yang benar sudah dikenal di sisi server, `apps/web/lib/billing/server.ts:9-11` memakai conditional UPDATE di dalam transaksi supaya webhook yang datang dua kali hanya mengkredit satu kali, tapi pola itu tidak diterapkan ke penyimpanan lokal.
+Local storage was written as two-step free functions without a single atomic apply path. The correct pattern is already known on the server side: `apps/web/lib/billing/server.ts:9-11` uses a conditional UPDATE inside a transaction so a webhook arriving twice credits only once, but that pattern was not applied to local storage.
 
-## Proyek dan lingkungan yang terdampak
+## Affected project and environment
 
-- Proyek: GenCV, repo `Urdemonlord/GenCV`, main `3d5395f9631a35a1d59fc643bc7d55aa38e2bc0b`
-- Lingkungan: penyimpanan lokal CV di browser (localStorage), `apps/web/lib/cv/`
-- Frekuensi: setiap simpan, duplikat, dan hapus CV lokal lewat jalur ini
+- Project: GenCV, repo `Urdemonlord/GenCV`, main `3d5395f9631a35a1d59fc643bc7d55aa38e2bc0b`
+- Environment: local CV storage in the browser (localStorage), `apps/web/lib/cv/`
+- Frequency: every save, duplicate, and delete of a local CV through this path
 
-## Solusi yang dicoba
+## Tried solutions
 
-Belum ada yang dicoba, validasi hanya observasi. Tidak ada perbaikan yang diterapkan saat validasi, dan tidak ada rekomendasi perbaikan spesifik yang sudah dieksekusi saat file ini ditulis.
+Nothing has been tried; the validation was observation only. No fix was applied during the validation, and no specific fix recommendation had been executed when this file was written.
 
-## Bukti pengujian
+## Test evidence
 
-- `apps/web/lib/cv/storage.ts:96-101`, `saveDocument` menulis dokumen lalu menulis index dalam dua langkah terpisah, tanpa snapshot dan tanpa pemulihan kalau langkah kedua gagal: `storage.setItem(docKey(id), JSON.stringify(cv));` lalu `writeIndex(storage, [summarize(id, cv, updatedAt), ...index]);`
-- `apps/web/lib/cv/storage.ts:117-120`, `deleteDocument` hapus dokumen lalu tulis ulang index, pola yang sama
-- Tidak ada tipe aggregate root atau repository di `apps/web/lib/cv/`
-- Pembanding sisi server: `apps/web/lib/billing/server.ts:9-11`, conditional UPDATE di dalam transaksi
-- Verdict klaim di laporan validasi: FAILED
+- `apps/web/lib/cv/storage.ts:96-101`, `saveDocument` writes the document and then writes the index in two separate steps, without a snapshot and without recovery if the second step fails: `storage.setItem(docKey(id), JSON.stringify(cv));` then `writeIndex(storage, [summarize(id, cv, updatedAt), ...index]);`
+- `apps/web/lib/cv/storage.ts:117-120`, `deleteDocument` deletes the document and then rewrites the index, the same pattern
+- No aggregate root or repository type in `apps/web/lib/cv/`
+- Server-side comparison: `apps/web/lib/billing/server.ts:9-11`, conditional UPDATE inside a transaction
+- Claim verdict in the validation report: FAILED
 
-## Efek samping
+## Side effects
 
-Tidak ada efek samping yang teramati, karena tidak ada perubahan yang diterapkan. Apakah corrupt index atau localStorage yang penuh pernah merusak dokumen user di produksi tidak diketahui, tidak ada bukti kejadian, hanya bentuk kodenya yang tidak tahan terhadap kegagalan di tengah jalan (status UNVERIFIED di laporan validasi).
+No side effects were observed, because no change was applied. Whether a corrupt index or a full localStorage ever damaged a user document in production is unknown; there is no evidence of an occurrence, only the shape of the code, which does not survive a failure halfway through (status UNVERIFIED in the validation report).
 
-## Versi aturan yang berubah
+## Changed rule version
 
-Tidak ada, aturan saat temuan adalah Pakem v1.2.0, belum ada adaptasi.
+None; the rule version at the finding is Pakem v1.2.0, no adaptation yet.
 
-## Cara rollback
+## Rollback way
 
-Tidak berlaku, belum ada perubahan yang diterapkan.
+Not applicable; no change was applied.

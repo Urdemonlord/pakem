@@ -1,44 +1,44 @@
-# Temuan 003: IRIS web tanpa tes, linter, dan formatter
+# Finding 003: IRIS web without tests, linter, and formatter
 
-- Sumber: `~/workspace/validation/iris.md` bagian 4.3
-- Tanggal validasi: 29 Nov 2026
-- Pakem saat temuan: v1.2.0
-- Repo yang dinilai: `Urdemonlord/irisproject`, clone `~/workspace/iris-work/irisproject`, main `6e903c7d` (v0.5.0)
-- Aturan terkait: Pakem seksi 1 XP dan seksi 5 DoD
-- Catatan istilah: istilah kanonik di file ini adalah "temuan". Nama direktori penyimpanan (`incidents/`) adalah nama lama dan bukan istilah yang dipakai di isi file ini.
+- Source: `~/workspace/validation/iris.md` section 4.3
+- Validation date: 29 Nov 2026
+- Pakem version at finding: v1.2.0
+- Evaluated repo: `Urdemonlord/irisproject`, clone `~/workspace/iris-work/irisproject`, main `6e903c7d` (v0.5.0)
+- Related rule: Pakem section 1 XP and section 5 DoD
+- Terminology note: The canonical term in this file is "Finding" (Indonesian: temuan). The storage directory (`memory/incidents/`) keeps the PLAN section 4 name, decided by Arya 30 Nov 2026.
 
-## Masalah yang ditemukan
+## Problem
 
-Web IRIS tidak punya tes, linter, dan formatter. `apps/web/package.json` hanya punya script `dev`, `build`, `postbuild`, `prebuild`, `pretypecheck`, `preview`, `typecheck`. Tidak ada script test, lint, atau format. `apps/web/src/main.ts` 3650 baris tanpa satu pun file test. Pakem seksi 1 menuntut component atau behavior test plus browser smoke test untuk perubahan UI, dan tidak ada bukti keduanya di repo. Validasi ini mencatatnya sebagai gap di suplemen seksi 5.
+The IRIS web app has no tests, linter, and formatter. `apps/web/package.json` only has the scripts `dev`, `build`, `postbuild`, `prebuild`, `pretypecheck`, `preview`, `typecheck`. There is no test, lint, or format script. `apps/web/src/main.ts` is 3650 lines without a single test file. Pakem section 1 demands a component or behavior test plus a browser smoke test for UI changes, and there is no evidence of either in the repo. The validation records this as a gap in the section 5 supplement.
 
-## Akar penyebab
+## Root cause
 
-Harness test untuk UI belum pernah dimulai. Aturannya jelas, yang sulit adalah memulai harness test untuk file UI monolitik 3650 baris, itu pekerjaan nyata, bukan satu baris.
+A test harness for the UI was never started. The rule is clear; the hard part is starting a test harness for a monolithic 3650-line UI file, which is real work, not a one-liner.
 
-## Proyek dan lingkungan yang terdampak
+## Affected project and environment
 
-- Proyek: IRIS (self-hosted email), repo `Urdemonlord/irisproject`, main `6e903c7d`
-- Lingkungan: seluruh UI web (login, compose, organize, alias), `apps/web/src/main.ts` 3650 baris
-- Check otomatis Pakem untuk bagian Rust tetap hijau (327 tes lolos, clippy dan typecheck bersih, fmt bersih, build bersih), jadi temuan ini khusus sisi web
+- Project: IRIS (self-hosted email), repo `Urdemonlord/irisproject`, main `6e903c7d`
+- Environment: the entire web UI (login, compose, organize, alias), `apps/web/src/main.ts` 3650 lines
+- Pakem's automated checks for the Rust part stay green (327 tests passing, clippy and typecheck clean, fmt clean, build clean), so this finding is specific to the web side
 
-## Solusi yang dicoba
+## Tried solutions
 
-Belum ada yang dicoba, validasi hanya observasi. Rekomendasi laporan validasi adalah menambahkan satu script test web dulu (atau mencatat resmi mengapa tidak ada) sebelum validasi berikutnya. Rekomendasi itu belum dieksekusi saat file ini ditulis.
+Nothing has been tried; the validation was observation only. The validation report recommends adding one web test script first (or officially recording why there is none) before the next validation. That recommendation had not been executed when this file was written.
 
-## Bukti pengujian
+## Test evidence
 
-- `apps/web/package.json` hanya punya script `dev`, `build`, `postbuild`, `prebuild`, `pretypecheck`, `preview`, `typecheck`, tanpa script test, lint, atau format
-- `apps/web/src/main.ts` 3650 baris tanpa satu pun file test
-- Tidak ada bukti component test, behavior test, atau browser smoke test untuk perubahan UI di repo
+- `apps/web/package.json` only has the scripts `dev`, `build`, `postbuild`, `prebuild`, `pretypecheck`, `preview`, `typecheck`, with no test, lint, or format script
+- `apps/web/src/main.ts` is 3650 lines without a single test file
+- No evidence of a component test, behavior test, or browser smoke test for UI changes in the repo
 
-## Efek samping
+## Side effects
 
-Tidak ada efek samping yang teramati, karena tidak ada perubahan yang diterapkan. Risiko yang dicatat laporan validasi: perubahan UI berjalan tanpa jaring pengaman test, jadi regresi UI hanya ketahuan lewat pemakaian manual.
+No side effects were observed, because no change was applied. The risk recorded in the validation report: UI changes run without a test safety net, so UI regressions are only caught through manual use.
 
-## Versi aturan yang berubah
+## Changed rule version
 
-Tidak ada, aturan saat temuan adalah Pakem v1.2.0, belum ada adaptasi.
+None; the rule version at the finding is Pakem v1.2.0, no adaptation yet.
 
-## Cara rollback
+## Rollback way
 
-Tidak berlaku, belum ada perubahan yang diterapkan.
+Not applicable; no change was applied.

@@ -1,44 +1,44 @@
-# Temuan 009: GenCV pengecualian auto-merge tanpa CHANGELOG proyek
+# Finding 009: GenCV auto-merge exception without a project CHANGELOG
 
-- Sumber: `~/workspace/validation/gencv.md` bagian 3.5
-- Tanggal validasi: 29 Nov 2026, sekitar 18:50-19:15 WIB
-- Pakem saat temuan: v1.2.0
-- Repo yang dinilai: `Urdemonlord/GenCV`, clone `~/workspace/gencv-sandbox`, branch `main`, commit `3d5395f9631a35a1d59fc643bc7d55aa38e2bc0b`
-- Aturan terkait: Pakem seksi 7 Enforcement
-- Catatan istilah: istilah kanonik di file ini adalah "temuan". Nama direktori penyimpanan (`incidents/`) adalah nama lama dan bukan istilah yang dipakai di isi file ini.
+- Source: `~/workspace/validation/gencv.md` section 3.5
+- Validation date: 29 Nov 2026, around 18:50-19:15 WIB
+- Pakem version at finding: v1.2.0
+- Evaluated repo: `Urdemonlord/GenCV`, clone `~/workspace/gencv-sandbox`, branch `main`, commit `3d5395f9631a35a1d59fc643bc7d55aa38e2bc0b`
+- Related rule: Pakem section 7 Enforcement
+- Terminology note: The canonical term in this file is "Finding" (Indonesian: temuan). The storage directory (`memory/incidents/`) keeps the PLAN section 4 name, decided by Arya 30 Nov 2026.
 
-## Masalah yang ditemukan
+## Problem
 
-Pengecualian auto-merge GenCV tidak tercatat di CHANGELOG proyek. Pakem seksi 7 mewajibkan pengecualian yang disetujui tercatat di dua tempat, project supplement seksi 6 dan CHANGELOG proyek. Pengecualian "PR hijau boleh squash merge tanpa tanya" (disetujui Arya 2 Nov 2026, tanpa batas, GenCV saja) tercatat di `CODING-RULES.md` seksi 7 dan di `PROJECT-SUPPLEMENT.md` GenCV seksi 6 yang ditulis dalam validasi ini. Tapi tidak ada file CHANGELOG di repo (`CHANGELOG*` tidak ada di root maupun `apps/web`, dicek 29 Nov 2026), jadi tempat pencatatan kedua yang diwajibkan seksi 7 tidak ada.
+The GenCV auto-merge exception is not recorded in the project CHANGELOG. Pakem section 7 requires an approved exception to be recorded in two places, the project supplement section 6 and the project CHANGELOG. The exception "green PRs may be squash merged without asking" (approved by Arya 2 Nov 2026, no expiry, GenCV only) is recorded in `CODING-RULES.md` section 7 and in the GenCV `PROJECT-SUPPLEMENT.md` section 6 written during this validation. But there is no CHANGELOG file in the repo (no `CHANGELOG*` at the root or in `apps/web`, checked 29 Nov 2026), so the second recording place required by section 7 does not exist.
 
-## Akar penyebab
+## Root cause
 
-Repo GenCV tidak punya file CHANGELOG sama sekali, jadi tidak ada tempat untuk memenuhi separuh kedua kewajiban pencatatan seksi 7. Pengecualiannya sendiri sudah dicatat di dua tempat lain (`CODING-RULES.md` seksi 7 dan `PROJECT-SUPPLEMENT.md` GenCV seksi 6), yang dicatat pertama bukan bagian dari kewajiban seksi 7 itu sendiri.
+The GenCV repo has no CHANGELOG file at all, so there is no place to satisfy the second half of the section 7 recording duty. The exception itself is already recorded in two other places (`CODING-RULES.md` section 7 and the GenCV `PROJECT-SUPPLEMENT.md` section 6), the first of which is not part of the section 7 duty itself.
 
-## Proyek dan lingkungan yang terdampak
+## Affected project and environment
 
-- Proyek: GenCV, repo `Urdemonlord/GenCV`, main `3d5395f9631a35a1d59fc643bc7d55aa38e2bc0b`
-- Lingkungan: proses pencatatan pengecualian proyek, berlaku untuk pengecualian auto-merge GenCV saja (disetujui Arya 2 Nov 2026, tanpa batas, GenCV saja)
-- Pola yang sama juga dicatat di validasi IRIS (IRIS juga tidak punya CHANGELOG.md, versi produk hidup di `packaging/VERSION`), tapi temuan ini khusus GenCV
+- Project: GenCV, repo `Urdemonlord/GenCV`, main `3d5395f9631a35a1d59fc643bc7d55aa38e2bc0b`
+- Environment: the project exception recording process, applying to the GenCV auto-merge exception only (approved by Arya 2 Nov 2026, no expiry, GenCV only)
+- The same pattern was also recorded in the IRIS validation (IRIS also has no CHANGELOG.md; the product version lives in `packaging/VERSION`), but this finding is specific to GenCV
 
-## Solusi yang dicoba
+## Tried solutions
 
-Belum ada yang dicoba, validasi hanya observasi. Tidak ada file CHANGELOG yang dibuat saat validasi.
+Nothing has been tried; the validation was observation only. No CHANGELOG file was created during the validation.
 
-## Bukti pengujian
+## Test evidence
 
-- Pengecualian tercatat di `CODING-RULES.md` seksi 7 dan di `PROJECT-SUPPLEMENT.md` GenCV seksi 6
-- Tidak ada file CHANGELOG di repo (`CHANGELOG*` tidak ada di root maupun `apps/web`, dicek 29 Nov 2026)
-- Verdict klaim di laporan validasi: PARTIAL
+- The exception is recorded in `CODING-RULES.md` section 7 and in the GenCV `PROJECT-SUPPLEMENT.md` section 6
+- No CHANGELOG file exists in the repo (no `CHANGELOG*` at the root or in `apps/web`, checked 29 Nov 2026)
+- Claim verdict in the validation report: PARTIAL
 
-## Efek samping
+## Side effects
 
-Tidak ada efek samping yang teramati, karena tidak ada perubahan yang diterapkan. Apakah Arya pernah menyetujui pengecualian lain yang belum tercatat di manapun tidak diketahui, tidak ada jejaknya di repo (status UNVERIFIED di laporan validasi).
+No side effects were observed, because no change was applied. Whether Arya ever approved another exception that is recorded nowhere is unknown; there is no trace of one in the repo (status UNVERIFIED in the validation report).
 
-## Versi aturan yang berubah
+## Changed rule version
 
-Tidak ada, aturan saat temuan adalah Pakem v1.2.0, belum ada adaptasi.
+None; the rule version at the finding is Pakem v1.2.0, no adaptation yet.
 
-## Cara rollback
+## Rollback way
 
-Tidak berlaku, belum ada perubahan yang diterapkan.
+Not applicable; no change was applied.

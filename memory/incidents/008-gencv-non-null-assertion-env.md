@@ -1,44 +1,44 @@
-# Temuan 008: GenCV non-null assertion pada environment variable di kode produksi
+# Finding 008: GenCV non-null assertion on an environment variable in production code
 
-- Sumber: `~/workspace/validation/gencv.md` bagian 3.4
-- Tanggal validasi: 29 Nov 2026, sekitar 18:50-19:15 WIB
-- Pakem saat temuan: v1.2.0
-- Repo yang dinilai: `Urdemonlord/GenCV`, clone `~/workspace/gencv-sandbox`, branch `main`, commit `3d5395f9631a35a1d59fc643bc7d55aa38e2bc0b`
-- Aturan terkait: Pakem seksi 3 Clean Code
-- Catatan istilah: istilah kanonik di file ini adalah "temuan". Nama direktori penyimpanan (`incidents/`) adalah nama lama dan bukan istilah yang dipakai di isi file ini.
+- Source: `~/workspace/validation/gencv.md` section 3.4
+- Validation date: 29 Nov 2026, around 18:50-19:15 WIB
+- Pakem version at finding: v1.2.0
+- Evaluated repo: `Urdemonlord/GenCV`, clone `~/workspace/gencv-sandbox`, branch `main`, commit `3d5395f9631a35a1d59fc643bc7d55aa38e2bc0b`
+- Related rule: Pakem section 3 Clean Code
+- Terminology note: The canonical term in this file is "Finding" (Indonesian: temuan). The storage directory (`memory/incidents/`) keeps the PLAN section 4 name, decided by Arya 30 Nov 2026.
 
-## Masalah yang ditemukan
+## Problem
 
-Kode produksi memakai non-null assertion pada environment variable. Kalau variabelnya tidak diset, ini crash dengan TypeError yang samar, bukan error yang menjelaskan variabel mana yang hilang. Pakem seksi 3 melarang `unwrap()` atau padanannya pada input, dan menuntut error yang jujur serta bisa dibedakan.
+Production code uses a non-null assertion on an environment variable. If the variable is not set, this crashes with a vague TypeError, not an error that explains which variable is missing. Pakem section 3 forbids `unwrap()` or its equivalent on input, and demands honest, distinguishable errors.
 
-## Akar penyebab
+## Root cause
 
-Konstruktor `MeowPay` dipanggil dengan `process.env.MEOWPAY_HOST!` dan `process.env.MEOWPAY_KEY!` tanpa pemeriksaan eksplisit bahwa variabelnya ada. Masalahnya sempit dan terlokalisasi, bukan pola yang tersebar.
+The `MeowPay` constructor is called with `process.env.MEOWPAY_HOST!` and `process.env.MEOWPAY_KEY!` without an explicit check that the variables exist. The problem is narrow and localized, not a widespread pattern.
 
-## Proyek dan lingkungan yang terdampak
+## Affected project and environment
 
-- Proyek: GenCV, repo `Urdemonlord/GenCV`, main `3d5395f9631a35a1d59fc643bc7d55aa38e2bc0b`
-- Lingkungan: kode produksi billing, `apps/web/lib/billing/server.ts:20`, jalur yang hanya jalan saat billing aktif. README menyatakan variabel `MEOWPAY_*` opsional.
-- Total 43 kemunculan `!` non-null assertion di `apps/web` (dihitung dengan ripgrep). 41 di antaranya ada di file `.test.ts` (pola `expect(x!.field)` yang umum di tes), dan 2 sisanya adalah dua situs di baris `server.ts:20` ini.
+- Project: GenCV, repo `Urdemonlord/GenCV`, main `3d5395f9631a35a1d59fc643bc7d55aa38e2bc0b`
+- Environment: production billing code, `apps/web/lib/billing/server.ts:20`, a path that only runs when billing is active. The README states the `MEOWPAY_*` variables are optional.
+- There are 43 occurrences of the `!` non-null assertion in `apps/web` in total (counted with ripgrep). 41 of them are in `.test.ts` files (the common `expect(x!.field)` test pattern), and the remaining 2 are the two sites on this `server.ts:20` line.
 
-## Solusi yang dicoba
+## Tried solutions
 
-Belum ada yang dicoba, validasi hanya observasi. Tidak ada guard env yang ditambahkan saat validasi.
+Nothing has been tried; the validation was observation only. No env guard was added during the validation.
 
-## Bukti pengujian
+## Test evidence
 
 - `apps/web/lib/billing/server.ts:20`: `new MeowPay({ host: process.env.MEOWPAY_HOST!.trim(), apiKey: process.env.MEOWPAY_KEY!.trim() })`
-- Total 43 kemunculan `!` di `apps/web`, 41 di file `.test.ts`, 2 di `server.ts:20`
-- Verdict klaim di laporan validasi: PARTIAL
+- 43 occurrences of `!` in `apps/web` in total, 41 in `.test.ts` files, 2 in `server.ts:20`
+- Claim verdict in the validation report: PARTIAL
 
-## Efek samping
+## Side effects
 
-Tidak ada efek samping yang teramati, karena tidak ada perubahan yang diterapkan. Apakah `panelFromEnv` pernah dipanggil tanpa env di produksi tidak diketahui (status UNVERIFIED di laporan validasi).
+No side effects were observed, because no change was applied. Whether `panelFromEnv` was ever called without env in production is unknown (status UNVERIFIED in the validation report).
 
-## Versi aturan yang berubah
+## Changed rule version
 
-Tidak ada, aturan saat temuan adalah Pakem v1.2.0, belum ada adaptasi.
+None; the rule version at the finding is Pakem v1.2.0, no adaptation yet.
 
-## Cara rollback
+## Rollback way
 
-Tidak berlaku, belum ada perubahan yang diterapkan.
+Not applicable; no change was applied.

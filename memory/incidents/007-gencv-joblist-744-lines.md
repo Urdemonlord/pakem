@@ -1,45 +1,45 @@
-# Temuan 007: GenCV JobList sekitar 744 baris dalam satu fungsi
+# Finding 007: GenCV JobList around 744 lines in one function
 
-- Sumber: `~/workspace/validation/gencv.md` bagian 3.3
-- Tanggal validasi: 29 Nov 2026, sekitar 18:50-19:15 WIB
-- Pakem saat temuan: v1.2.0
-- Repo yang dinilai: `Urdemonlord/GenCV`, clone `~/workspace/gencv-sandbox`, branch `main`, commit `3d5395f9631a35a1d59fc643bc7d55aa38e2bc0b`
-- Aturan terkait: Pakem seksi 3 Clean Code
-- Catatan istilah: istilah kanonik di file ini adalah "temuan". Nama direktori penyimpanan (`incidents/`) adalah nama lama dan bukan istilah yang dipakai di isi file ini.
+- Source: `~/workspace/validation/gencv.md` section 3.3
+- Validation date: 29 Nov 2026, around 18:50-19:15 WIB
+- Pakem version at finding: v1.2.0
+- Evaluated repo: `Urdemonlord/GenCV`, clone `~/workspace/gencv-sandbox`, branch `main`, commit `3d5395f9631a35a1d59fc643bc7d55aa38e2bc0b`
+- Related rule: Pakem section 3 Clean Code
+- Terminology note: The canonical term in this file is "Finding" (Indonesian: temuan). The storage directory (`memory/incidents/`) keeps the PLAN section 4 name, decided by Arya 30 Nov 2026.
 
-## Masalah yang ditemukan
+## Problem
 
-Komponen `JobList` sekitar 744 baris dalam satu fungsi. File `apps/web/app/lowongan/job-list.tsx` punya 917 baris. Satu-satunya fungsi komponen, `export function JobList({`, mulai di baris 173 dan berjalan sampai akhir file (baris 917). Pakem seksi 3 menuntut fungsi kecil, satu tugas, satu level abstraksi, dan fungsi yang lebih panjang dari satu layar adalah sinyal untuk dipecah.
+The `JobList` component is around 744 lines in a single function. The file `apps/web/app/lowongan/job-list.tsx` has 917 lines. The only component function, `export function JobList({`, starts at line 173 and runs to the end of the file (line 917). Pakem section 3 demands small functions, one job, one level of abstraction, and a function longer than one screen is a signal to split it.
 
-## Akar penyebab
+## Root cause
 
-Satu komponen menampung seluruh logika daftar lowongan dalam satu fungsi tanpa dibelah. Penyebab pastinya tidak ditelusuri lebih jauh oleh validasi, yang menilai hanya bentuk kodenya terhadap aturan seksi 3.
+One component holds all of the job-listing logic in a single function without being split. The exact cause was not traced further by the validation, which judged only the shape of the code against the section 3 rule.
 
-## Proyek dan lingkungan yang terdampak
+## Affected project and environment
 
-- Proyek: GenCV, repo `Urdemonlord/GenCV`, main `3d5395f9631a35a1d59fc643bc7d55aa38e2bc0b`
-- Lingkungan: halaman lowongan, `apps/web/app/lowongan/job-list.tsx`
-- File terbesar kedua yang relevan adalah `apps/web/app/career-intelligence/career-intelligence.tsx` (393 baris) dan `apps/web/lib/sync/client.ts` (335 baris). `JobList` jauh di atas keduanya.
+- Project: GenCV, repo `Urdemonlord/GenCV`, main `3d5395f9631a35a1d59fc643bc7d55aa38e2bc0b`
+- Environment: the job-listing page, `apps/web/app/lowongan/job-list.tsx`
+- The second-largest relevant file is `apps/web/app/career-intelligence/career-intelligence.tsx` (393 lines) and `apps/web/lib/sync/client.ts` (335 lines). `JobList` is far above both.
 
-## Solusi yang dicoba
+## Tried solutions
 
-Belum ada yang dicoba, validasi hanya observasi. Tidak ada pembelahan fungsi yang dilakukan saat validasi.
+Nothing has been tried; the validation was observation only. No function split was done during the validation.
 
-## Bukti pengujian
+## Test evidence
 
-- `apps/web/app/lowongan/job-list.tsx` 917 baris total
-- `export function JobList({` mulai di baris 173 dan berjalan sampai akhir file (baris 917), jadi sekitar 744 baris dalam satu fungsi
-- Pembanding: `apps/web/app/career-intelligence/career-intelligence.tsx` 393 baris, `apps/web/lib/sync/client.ts` 335 baris
-- Verdict klaim di laporan validasi: FAILED
+- `apps/web/app/lowongan/job-list.tsx` is 917 lines in total
+- `export function JobList({` starts at line 173 and runs to the end of the file (line 917), so around 744 lines in a single function
+- Comparison: `apps/web/app/career-intelligence/career-intelligence.tsx` 393 lines, `apps/web/lib/sync/client.ts` 335 lines
+- Claim verdict in the validation report: FAILED
 
-## Efek samping
+## Side effects
 
-Tidak ada efek samping yang teramati, karena tidak ada perubahan yang diterapkan. Apakah panjang ini pernah menyebabkan bug tidak diketahui, yang dinilai hanya bentuk kodenya terhadap aturan seksi 3 (status UNVERIFIED di laporan validasi).
+No side effects were observed, because no change was applied. Whether this length ever caused a bug is unknown; only the shape of the code was judged against the section 3 rule (status UNVERIFIED in the validation report).
 
-## Versi aturan yang berubah
+## Changed rule version
 
-Tidak ada, aturan saat temuan adalah Pakem v1.2.0, belum ada adaptasi.
+None; the rule version at the finding is Pakem v1.2.0, no adaptation yet.
 
-## Cara rollback
+## Rollback way
 
-Tidak berlaku, belum ada perubahan yang diterapkan.
+Not applicable; no change was applied.
