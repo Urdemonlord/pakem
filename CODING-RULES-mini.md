@@ -31,7 +31,7 @@ Do not write a library API call from memory. Check in this order: 1) Context7 MC
 
 ## 3. Clean Code [Core]
 
-Names explain intent. Functions are small, one task, one level of abstraction. A handler only: validates input, calls the domain service, saves through apply, returns the response. Errors are honest and distinguishable, do not `unwrap()` or its equivalent on user input, do not swallow errors silently. Named constants for meaningful numbers. Comments explain why, not what. Tests are the second documentation, a test name states the behavior.
+Names explain intent. Functions are small, one task, one level of abstraction. A handler only: validates input, calls the domain service, saves through apply, returns the response. Errors are honest and distinguishable, do not `unwrap()` or its equivalent on user input, do not swallow errors silently. Named constants for meaningful numbers. Comments explain why, not what. A comment never justifies a shortcut; fix the code or write a test that fails when the shortcut is repeated. Tests are the second documentation, a test name states the behavior.
 
 ## 4. KISS, lives inside Ponytail [Core]
 

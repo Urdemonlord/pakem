@@ -2,6 +2,10 @@
 
 Every meaningful change to the Pakem rules is recorded here. The format follows semver for rules: MAJOR for a compatibility-breaking change (a Core rule changes), MINOR for a new rule or section that is compatible, PATCH for a clarification or wording fix with no change in meaning. The version a project pins is in that project's `pakem.yaml`, not here.
 
+## Unreleased (v1.3 draft)
+
+- New rule in section 3 Clean Code [Core]: a comment must never justify a shortcut. If a trade-off exists, fix the code, or write a test that fails when the trade-off is violated. A comment is not a substitute for a fix, because comments are not enforceable. Source: Lauren Tan, "All Code Is Slop (Except Mine)", AI Engineer Code Summit, Nov 2026 (agents justified quick fixes in comments, timers spread to 183, team banned 99% of comments). Correct/incorrect example added to `examples/03-clean-code.md`. Compatible addition, no Core rule removed or reversed.
+
 ## v1.2.0, 29 Nov 2026
 
 Phase v1.2 done, adapters and automation. The Definition of Done closed 29 Nov 2026: PR template used in a real PR (Herd PR #11), pakem-check.sh runs in a repo with the same result as CI (pakem-check green in PR #11 CI), Context7 connected with a registered API key, Rust adapter commands match Herd PR commands.
