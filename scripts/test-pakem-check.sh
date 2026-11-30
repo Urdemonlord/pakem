@@ -29,7 +29,12 @@ check() { # name, expected_exit, expected_marker
 }
 check pass 0 "5 passed, 0 failed"
 check pass-justification 0 "5 passed, 0 failed"
+check pass-negated-good-enough 0 "5 passed, 0 failed"
+check pass-string-url 0 "5 passed, 0 failed"
 check fail-justification 1 "FAIL [no-justification-comments]"
+check fail-good-enough 1 "FAIL [no-justification-comments]"
+check fail-string-then-comment 1 "FAIL [no-justification-comments]"
+check fail-block-continuation 1 "FAIL [no-justification-comments]"
 check fail-test 1 "FAIL [test]"
 check fail-lint 1 "FAIL [lint]"
 check fail-format 1 "FAIL [format]"
@@ -37,5 +42,32 @@ check fail-build 1 "FAIL [build]"
 check missing 2 "no pakem.yaml found"
 check no-checks 2 "must have a top-level 'checks:' mapping"
 check empty-checks 2 "declares no checks"
+# Regression for the scanner fix, 30 Nov 2026: fixture dirs must be skipped
+# in git mode as well as walk mode, so a flagged file under fixtures/
+# never fails the run. Built in a temp dir because the fixtures above
+# cannot carry a .git of their own.
+check_skip() { # mode: git or walk
+  local mode="$1" tmp out rc
+  tmp="$(mktemp -d)"
+  mkdir -p "$tmp/fixtures"
+  cp "$FIX/fail-justification/pakem.yaml" "$tmp/pakem.yaml"
+  printf '// good enough for now\n' > "$tmp/fixtures/flagged.rs"
+  printf 'fn f() {}\n' > "$tmp/main.rs"
+  if [ "$mode" = git ]; then
+    ( cd "$tmp" && git init -q . && git -c user.email=t@t -c user.name=t add -A && git -c user.email=t@t -c user.name=t commit -qm init )
+  fi
+  out="$("$CHECK" "$tmp" 2>&1)"; rc=$?
+  if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -qF "5 passed, 0 failed"; then
+    echo "PASS skip-fixtures-$mode (exit $rc)"
+    PASS=$((PASS + 1))
+  else
+    echo "FAIL skip-fixtures-$mode: want exit 0 + '5 passed, 0 failed', got exit $rc"
+    printf '%s\n' "$out"
+    FAIL=$((FAIL + 1))
+  fi
+  rm -rf "$tmp"
+}
+check_skip git
+check_skip walk
 echo "test-pakem-check: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

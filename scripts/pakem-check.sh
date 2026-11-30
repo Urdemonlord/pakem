@@ -127,10 +127,11 @@ EOF
 
 # Built-in Pakem check: no-justification-comments (section 3 Clean Code).
 # A comment must never justify a shortcut. The scanner reads only comment
-# text (line comments, trailing comments, block-comment lines) in source
-# files, never code or strings, and only in the project dir. Tracked files
-# come from git ls-files; without git it walks the tree, skipping hidden,
-# vendored, build, and fixture dirs. Prints every hit as path:line.
+# text (line comments, trailing comments, block comments including
+# continuation lines) in source files, never code or strings, and only
+# in the project dir. Tracked files come from git ls-files; without git
+# it walks the tree, skipping hidden, vendored, build, and fixture dirs.
+# Prints every hit as path:line.
 echo "run [no-justification-comments]: scan comments for shortcut justifications"
 if python3 - <<'PYEOF'
 import os
@@ -154,6 +155,11 @@ PATTERNS = [
     r"\bdon't\s+worry\b",
 ]
 RX = re.compile("|".join(PATTERNS), re.IGNORECASE)
+# A negated sufficiency match states the weak option is insufficient,
+# the opposite of excusing a shortcut, so it is not a hit. The window
+# covers "not", "never", or "n't" plus up to two words in between.
+NEGATED_SUFFICIENCY = re.compile(
+    r"(?:\bnot\b|\bnever\b|n't)\s+(?:\w+\s+){0,2}$", re.IGNORECASE)
 EXTS = {".rs", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".go",
         ".java", ".kt", ".swift", ".c", ".h", ".cpp", ".hpp", ".cs", ".rb",
         ".php", ".sh", ".bash", ".lua", ".ex", ".exs", ".scala", ".dart",
@@ -164,17 +170,63 @@ SKIP_DIRS = {".git", "node_modules", "target", "dist", "build", "vendor",
              "fixtures", ".venv", "__pycache__", ".next", "out", "coverage"}
 
 
-def comment_text(line, ext):
-    s = line.strip()
-    if s.startswith(("//", "#", "/*", "*", "<!--")):
-        return s
-    if "//" in line:
-        return line.split("//", 1)[1]
-    if "/*" in line:
-        return line.split("/*", 1)[1]
-    if ext in HASH_COMMENT_EXTS and "#" in line:
-        return line.split("#", 1)[1]
+def comment_start(line, ext):
+    """Find comment text that starts on this line.
+
+    Returns (text, block_end). text is "" when no comment starts here.
+    block_end is the terminator when a block comment opens here and runs
+    past this line, else "". A marker inside a string literal never
+    opens a comment.
+    """
+    i = 0
+    n = len(line)
+    quote = None
+    while i < n:
+        c = line[i]
+        if quote is not None:
+            if c == "\\":
+                i += 2
+                continue
+            if c == quote:
+                quote = None
+            i += 1
+            continue
+        if c in ("'", '"', "`"):
+            quote = c
+            i += 1
+            continue
+        if line.startswith("//", i):
+            return line[i + 2:], ""
+        if line.startswith("/*", i):
+            end = line.find("*/", i + 2)
+            if end == -1:
+                return line[i + 2:], "*/"
+            rest_text, rest_block = comment_start(line[end + 2:], ext)
+            return (line[i + 2:end] + " " + rest_text).strip(), rest_block
+        if line.startswith("<!--", i):
+            end = line.find("-->", i + 4)
+            if end == -1:
+                return line[i + 4:], "-->"
+            rest_text, rest_block = comment_start(line[end + 3:], ext)
+            return (line[i + 4:end] + " " + rest_text).strip(), rest_block
+        if c == "#" and ext in HASH_COMMENT_EXTS:
+            return line[i + 1:], ""
+        i += 1
+    return "", ""
+
+
+def flagged(text):
+    for m in RX.finditer(text):
+        if "good enough" in m.group(0).lower():
+            if NEGATED_SUFFICIENCY.search(text[:m.start()]):
+                continue
+        return m.group(0)
     return ""
+
+
+def _is_skipped(path):
+    parts = path.split("/")[:-1]
+    return any(p in SKIP_DIRS or p.startswith(".") for p in parts)
 
 
 def project_files():
@@ -182,7 +234,7 @@ def project_files():
         out = subprocess.run(["git", "ls-files", "--", "."],
                              capture_output=True, text=True, timeout=30)
         files = [f for f in out.stdout.splitlines()
-                 if f and not f.startswith("../")]
+                 if f and not f.startswith("../") and not _is_skipped(f)]
         if out.returncode == 0 and files:
             return files
     except Exception:  # noqa: BLE001 - no git means walk the tree instead
@@ -206,9 +258,29 @@ for path in project_files():
     except OSError:
         continue
     ext = os.path.splitext(path)[1]
+    in_block = False
+    block_end = ""
     for lineno, line in enumerate(lines, 1):
-        text = comment_text(line, ext)
-        if text and RX.search(text):
+        if in_block:
+            end = line.find(block_end)
+            if end == -1:
+                text = line
+            else:
+                text = line[:end]
+                in_block = False
+                rest_text, rest_block = comment_start(
+                    line[end + len(block_end):], ext)
+                if rest_block:
+                    in_block = True
+                    block_end = rest_block
+                if rest_text:
+                    text = text + " " + rest_text
+        else:
+            text, new_block = comment_start(line, ext)
+            if new_block:
+                in_block = True
+                block_end = new_block
+        if text and flagged(text):
             hits.append(f"{path}:{lineno}: {text.strip()[:120]}")
 
 for hit in hits[:20]:
