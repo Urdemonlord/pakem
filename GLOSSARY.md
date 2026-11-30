@@ -1,49 +1,35 @@
-# Glosarium Pakem v1.3
+# Pakem Glossary v1.3
 
-Glosarium ini kanonik untuk Pakem v1.3. English adalah source of truth Pakem, tapi glosarium ini ditulis dalam Bahasa Indonesia mengikuti laporan grill.
+This glossary is canonical for Pakem v1.3. English is the source of truth for Pakem, so this glossary is written in English, decided by Arya 30 Nov 2026.
 
-Pertanyaan terbuka: apakah glosarium berbahasa Indonesia bertentangan dengan kebijakan bahasa Pakem yang menetapkan English sebagai source of truth? Kalau ya, apakah perlu dibuat versi English yang mengikat, atau apakah glosarium ini tetap berlaku sebagai rujukan kanonik dalam Bahasa Indonesia? Pertanyaan ini belum diputuskan di sini, dan penulisan dalam Bahasa Indonesia di file ini bukan keputusan kebijakan bahasa.
+Source: draft in `skill-proof/grilling.md` section 8, restatement in section 3, and `CODING-RULES.md` section 9 (Mahoraga). Canonical terms follow Arya's decisions of 30 Nov 2026.
 
-Sumber: draf di `skill-proof/grilling.md` bagian 8, restatement di bagian 3, dan `CODING-RULES.md` bagian 9 (Mahoraga). Istilah kanonik mengikuti keputusan Arya 30 Nov 2026.
+## Finding (Indonesian: temuan)
 
-## Temuan
+A real violation of or failure against a Pakem rule, recorded with its root cause and evidence, not merely a symptom.
 
-Satu pelanggaran atau kegagalan nyata terhadap aturan Pakem, dicatat dengan akar penyebab dan bukti, bukan sekadar gejala.
+Avoid: incident, violation as a loose synonym.
 
-Avoid: insiden, pelanggaran sebagai sinonim longgar.
+## Adaptation proposal
 
-## Proposal adaptasi
+A draft change to a Pakem rule, adapter, template, or checker, written from a pattern of repeated findings and not applied until it passes validation.
 
-Draf perubahan terhadap aturan, adapter, template, atau checker Pakem, yang ditulis dari pola temuan berulang dan belum diterapkan sampai lolos validasi.
+## Confidence threshold
 
-Avoid: perubahan aturan yang sudah diterapkan. Proposal adaptasi masih draf, bukan aturan.
+The minimum number of findings with the same root cause before one adaptation proposal may be written. One finding is not enough to make a universal rule.
 
-## Ambang kepercayaan
+## Regression case
 
-Jumlah minimum temuan dengan akar penyebab yang sama sebelum satu proposal adaptasi boleh ditulis. Satu temuan tidak cukup untuk membuat aturan universal.
-
-Avoid: satu temuan sebagai cukup bukti. Satu temuan tidak cukup untuk aturan universal.
-
-## Kasus regresi
-
-Temuan lama yang dipakai ulang untuk membuktikan sebuah adaptasi tidak mengembalikan pelanggaran yang sudah diperbaiki.
-
-Avoid: temuan baru yang belum pernah dicatat. Kasus regresi memakai temuan lama yang sudah tercatat.
+An old finding reused to prove that an adaptation does not reintroduce a violation that was already fixed.
 
 ## Observer
 
-Bagian dari sistem adaptif yang mengumpulkan temuan dari PR, CI, dan review, tanpa memutuskan perubahan apa pun.
-
-Avoid: validator, pengambil keputusan perubahan. Observer hanya mengumpulkan, tidak memutuskan perubahan.
+The part of the adaptive system that collects findings from PRs, CI, and reviews, without deciding any change.
 
 ## Validator
 
-Bagian dari sistem adaptif yang membuktikan sebuah proposal adaptasi tidak menimbulkan regresi, memakai aturan yang sudah stabil, bukan aturan yang baru diubah.
+The part of the adaptive system that proves an adaptation proposal causes no regression, using the rules that are already stable, not the newly changed rules.
 
-Avoid: observer, engine adaptasi. Validator membuktikan, bukan mengumpulkan temuan dan bukan mengubah aturan.
+## Core Rules
 
-## Aturan inti
-
-Fondasi Pakem yang tidak boleh diubah adaptasi otomatis: Ponytail, TDD, Security, DDD, dan Honest Verification.
-
-Avoid: aturan yang boleh diubah adaptasi otomatis. Aturan inti tidak boleh diubah adaptasi otomatis.
+The foundation of Pakem that automatic adaptation must not change: Ponytail, TDD, Security, DDD, and Honest Verification.
