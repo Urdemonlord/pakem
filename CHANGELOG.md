@@ -5,6 +5,7 @@ Every meaningful change to the Pakem rules is recorded here. The format follows 
 ## Unreleased (v1.3 draft)
 
 - New rule in section 3 Clean Code [Core]: a comment must never justify a shortcut. If a trade-off exists, fix the code, or write a test that fails when the trade-off is violated. A comment is not a substitute for a fix, because comments are not enforceable. Source: Lauren Tan, "All Code Is Slop (Except Mine)", AI Engineer Code Summit, Nov 2026 (agents justified quick fixes in comments, timers spread to 183, team banned 99% of comments). Correct/incorrect example added to `examples/03-clean-code.md`. Compatible addition, no Core rule removed or reversed.
+- Enforcement for that rule: `scripts/pakem-check.sh` now runs a built-in `no-justification-comments` check after the declared checks, scanning comment text in tracked source files for justification phrases (13 patterns, comment text only, never code or strings; vendored, build, and fixture dirs skipped). Fixtures `pass-justification` / `fail-justification` added, `scripts/test-pakem-check.sh` now 10 cases, all green. Validated against real code first: 0 hits in the Herd repo and IRIS, and the check does not flag its own script. One honest limit, recorded here: a phrase scan cannot catch a justification worded in novel language; it catches the known shapes, and the rule text itself is the backstop.
 
 ## v1.2.0, 29 Nov 2026
 

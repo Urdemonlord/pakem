@@ -141,7 +141,7 @@ Correct and incorrect examples: `examples/03-clean-code.md`.
 - Errors are honest and distinguishable: the project's existing error codes, a human-readable message. Do not `unwrap()` or its equivalent (panic, uncaught throw) on user input, do not swallow errors silently. [Adapter: per-language error handling equivalents, Rust `unwrap` and `Result`, TypeScript `throw` and `try`, Python `raise` and `except`, live in that language's adapter, v1.2]
 - Named constants for meaningful numbers (port, timeout, grace period, lifetime). No raw numbers scattered through the code.
 - Comments explain why, not what. When code needs a long comment to explain what, split the code.
-- A comment must never justify a shortcut. If a trade-off exists, fix the code, or write a test that fails when the trade-off is violated. A comment is not a substitute for a fix, because comments are not enforceable.
+- A comment must never justify a shortcut. If a trade-off exists, fix the code, or write a test that fails when the trade-off is violated. A comment is not a substitute for a fix, because comments are not enforceable. `pakem-check` enforces this with a built-in scan (`no-justification-comments` in `scripts/pakem-check.sh`) over comment text in tracked source files; a flagged comment must be removed or replaced by a test, not reworded to dodge the scan.
 - Tests are the second documentation. A test name states the behavior.
 
 ## 4. KISS (lives inside Ponytail) [Core]

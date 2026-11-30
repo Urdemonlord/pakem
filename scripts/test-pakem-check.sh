@@ -2,7 +2,9 @@
 # test-pakem-check.sh - verify scripts/pakem-check.sh against its fixtures.
 # Each fixture is a tiny project dir under fixtures/. Expected exit codes:
 # pass -> 0, fail-* -> 1 with FAIL [name], missing/no-checks/empty-checks -> 2.
-# The fail-lint fixture writes `lint: false` as a bare YAML boolean on purpose:
+# The built-in no-justification-comments check runs in every fixture, so
+# the pass count is now 5 (4 declared + 1 built-in). The fail-lint fixture
+# writes `lint: false` as a bare YAML boolean on purpose:
 # it proves the script coerces it to the shell command `false` instead of
 # treating it as no command (the bug found 28 Nov 2026).
 # Run: bash scripts/test-pakem-check.sh
@@ -25,7 +27,9 @@ check() { # name, expected_exit, expected_marker
     FAIL=$((FAIL + 1))
   fi
 }
-check pass 0 "4 passed, 0 failed"
+check pass 0 "5 passed, 0 failed"
+check pass-justification 0 "5 passed, 0 failed"
+check fail-justification 1 "FAIL [no-justification-comments]"
 check fail-test 1 "FAIL [test]"
 check fail-lint 1 "FAIL [lint]"
 check fail-format 1 "FAIL [format]"
