@@ -6,6 +6,7 @@
 - Evaluated repo: `Urdemonlord/GenCV`, clone `~/workspace/gencv-sandbox`, branch `main`, commit `3d5395f9631a35a1d59fc643bc7d55aa38e2bc0b`
 - Related rule: Pakem section 3 Clean Code
 - Terminology note: The canonical term in this file is "Finding" (Indonesian: temuan). The storage directory (`memory/incidents/`) keeps the PLAN section 4 name, decided by Arya 30 Nov 2026.
+- Correction (1 Dec 2026, live test): the counts in this file are wrong. Re-counted at the same commit: 41 total `!` occurrences (not 43), 34 in `*.test.*` files (not 41), 1 in `*.spec.*` files, 6 in production (not 2). The missed production sites are recorded in finding 011 (`route.ts:22`, a real third site with the same root cause) and the live-test report (3 further sites checked safe). The root-cause statement "not a widespread pattern" no longer holds; see finding 011.
 
 ## Problem
 
@@ -37,7 +38,7 @@ No side effects were observed, because no change was applied. Whether `panelFrom
 
 ## Changed rule version
 
-None; the rule version at the finding is Pakem v1.2.0, no adaptation yet.
+None at the time of the finding; the rule version at the finding is Pakem v1.2.0. Updated 1 Dec 2026: proposal P8 applied (new env-validation rule in section 3, v1.4 draft), together with finding 011, which supplied the second same-root-cause finding. The rule version that changed is v1.4 draft.
 
 ## Rollback way
 

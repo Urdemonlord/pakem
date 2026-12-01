@@ -5,6 +5,7 @@ Every meaningful change to the Pakem rules is recorded here. The format follows 
 ## Unreleased (v1.4 draft)
 
 - Regression suite (v1.4): the nine v1.3 seed findings are now a held-out regression suite, one case per finding in `memory/regression-cases/` (001-009, same slugs as `memory/incidents/`). Each case has three parts: violating situation, rule violated, and expected outcome with a Pass/Fail check for the Validator. An adaptation proposal passes only when it fixes its target pattern and reintroduces none of the 9 cases. The gate borrows the held-out validation idea from Microsoft SkillOpt; SkillOpt itself is not adopted as the validator. Adding the suite changes no rule. Decided by Arya 30 Nov 2026.
+- New rule in section 3 Clean Code [Core]: environment variables are input. Validate required variables at startup, fail fast with an error that names the missing variable, and read them through a validated config module. Non-null assertions (`!`) and `unwrap()` on environment variables are forbidden. Source: findings 008 and 011 (same root cause, unvalidated env at a trust boundary; 008 at GenCV `server.ts:20`, 011 at `route.ts:22`); upstream Ponytail's never-cut rule "validation at trust boundaries" independently found 011 in the 1 Dec 2026 live test. Proposal P8, decided by Arya 1 Dec 2026, the first proposal to meet the 2-finding confidence threshold from Pakem's own data. Case 008 in the regression suite gains a check that the fix validates at startup with a named error.
 
 ## Unreleased (v1.3 draft)
 
