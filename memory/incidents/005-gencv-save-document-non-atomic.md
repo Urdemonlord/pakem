@@ -44,3 +44,16 @@ None; the rule version at the finding is Pakem v1.2.0, no adaptation yet.
 ## Rollback way
 
 Not applicable; no change was applied.
+
+## Reconcile status (test run, 1 Dec 2026)
+
+- Status: still open.
+- Checked at: GenCV main 3d5395f (origin/main, unchanged from validation). saveDocument still writes the document then the index in two separate steps (storage.ts:96-101); deleteDocument follows the same pattern.
+- Note: test run of draft P6; the v1.3 observation window has not ended (ends about 6 Dec 2026). This is not the official end-of-window reconcile.
+
+## Reconcile status (official, 1 Dec 2026)
+
+- Status: retired. Fixed by GenCV PR #93, squash 741c133b492916eb8d382194d5262b94f29aadbe.
+- Checked at: GenCV main a8d27a0a8161a772806360c719702c5af1812718. storage.ts now has a single apply path: applyDocumentChange snapshots both keys first (snapshotDocument) and restores both on any failure (restoreDocument); saveDocument (155) and deleteDocument (182) run through it.
+- Residual, documented in the code itself: a tab or browser crash between the two synchronous writes is not covered (orphan document or stale index entry); the delete case is reconciled one layer up in lib/sync/local.ts. A crash-proof store would need IndexedDB transactions, not localStorage.
+- Note: official end-of-window reconcile, 1 Dec 2026, per Arya's order to cut the v1.3 observation window short and accelerate Pakem v2.0. Verified via GitHub API from the VPS at the checked ref. No git command was run in any local or VPS clone.

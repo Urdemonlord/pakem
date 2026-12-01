@@ -45,3 +45,15 @@ None at the time of the finding; the rule version at the finding is Pakem v1.3. 
 ## Rollback way
 
 Not applicable; no change was applied.
+
+## Reconcile status (test run, 1 Dec 2026)
+
+- Status: still open.
+- Checked at: GenCV main 3d5395f (origin/main, unchanged from validation). route.ts:22 unchanged (`process.env.MEOWPAY_WEBHOOK_SECRET!.trim()`).
+- Note: the file is absent from the current checkout HEAD (feat/auth-ui 6cc08b4), because that branch does not contain the credits webhook. The finding describes main, where the code is present, so it stands. Test run of draft P6; the v1.3 observation window has not ended (ends about 6 Dec 2026). This is not the official end-of-window reconcile.
+
+## Reconcile status (official, 1 Dec 2026)
+
+- Status: retired. Fixed by GenCV PR #92, squash 4e80573fadd53aa302988caf7906fa9829f933d6 (same squash as finding 008).
+- Checked at: GenCV main a8d27a0a8161a772806360c719702c5af1812718, read via GitHub API (the local gencv-sandbox clone must not be used for this: its single-branch feat/auth-ui refspec leaves refs/remotes/origin/main at 3d5395f). route.ts no longer has `process.env.MEOWPAY_WEBHOOK_SECRET!.trim()`; POST now guards with isBillingConfigured() (503 "billing disabled") and reads the secret through getBillingConfig(), which throws a named error when it is missing. At this HEAD the route answers 503 when billing is unconfigured, before any secret is read, so the 500 path no longer exists. Whether a 503 guard already stood in front of the old `!` read at 3d5395f was not re-checked in this pass.
+- Note: official end-of-window reconcile, 1 Dec 2026, per Arya's order to cut the v1.3 observation window short and accelerate Pakem v2.0. Verified via GitHub API from the VPS at the checked ref. No git command was run in any local or VPS clone.

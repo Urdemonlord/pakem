@@ -44,3 +44,16 @@ None; the rule version at the finding is Pakem v1.2.0, no adaptation yet.
 ## Rollback way
 
 Not applicable; no change was applied.
+
+## Reconcile status (test run, 1 Dec 2026)
+
+- Status: carried forward. Blocker: needs Arya's design decision on whether retrofitting a single apply path is in scope for Pakem v2.0 or recorded as a time-boxed exception.
+- Checked at: IRIS main 6e903c7d (unchanged from validation). No `fn apply` anywhere in apps/api/src or crates; 17 files in apps/api/src still call sqlx::query directly.
+- Note: test run of draft P6; the v1.3 observation window has not ended (ends about 6 Dec 2026). This is not the official end-of-window reconcile.
+
+## Reconcile status (official, 1 Dec 2026)
+
+- Status: carried forward. Blocker: needs Arya's design decision on whether retrofitting a single apply path is in scope for Pakem v2.0 or recorded as a time-boxed exception (unchanged since validation).
+- Checked at: IRIS main d63bdf5d560be01a40e1eb84a9e2c9a3bc9c2375. No `fn apply` in any .rs file under apps/api/src (22 files, up from 20 at validation) or crates (9 files); 17 files in apps/api/src still call sqlx::query directly, plus 15 sqlx::query calls in crates/database/src/lib.rs. No aggregate root or repository type was added by PRs #65-68.
+- Method limit: the check rests on the finding's own evidence markers (`fn apply` absence plus direct sqlx::query call sites). A repository or aggregate type under another name was not searched.
+- Note: official end-of-window reconcile, 1 Dec 2026, per Arya's order to cut the v1.3 observation window short and accelerate Pakem v2.0. Verified via GitHub API from the VPS (gh api contents and git/trees at the checked ref). No git command was run in any local or VPS clone.

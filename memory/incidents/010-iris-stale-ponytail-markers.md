@@ -45,3 +45,15 @@ None; the rule version at the finding is Pakem v1.3, no adaptation yet. Draft pr
 ## Rollback way
 
 Not applicable; no change was applied.
+
+## Reconcile status (test run, 1 Dec 2026)
+
+- Status: still open.
+- Checked at: IRIS main 6e903c7d (unchanged from validation). All three `ponytail:` markers confirmed at the exact cited lines (temp.rs:308, lib.rs:362, 644).
+- Note: test run of draft P6; the v1.3 observation window has not ended (ends about 6 Dec 2026). This is not the official end-of-window reconcile.
+
+## Reconcile status (official, 1 Dec 2026)
+
+- Status: retired. Fixed by IRIS PR #66, squash 2590c7250f88e371b6ef936c5af03f1b7a3f521a.
+- Checked at: IRIS main d63bdf5d560be01a40e1eb84a9e2c9a3bc9c2375. All three markers now read `shortcut:` at the same lines: temp.rs:308, lib.rs:362, lib.rs:644. No `ponytail:` marker remains in either file (grep for both words returns only the three `shortcut:` lines).
+- Note: official end-of-window reconcile, 1 Dec 2026, per Arya's order to cut the v1.3 observation window short and accelerate Pakem v2.0. Verified via GitHub API from the VPS at the checked ref. No git command was run in any local or VPS clone.

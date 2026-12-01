@@ -42,3 +42,16 @@ None; the rule version at the finding is Pakem v1.2.0, no adaptation yet.
 ## Rollback way
 
 Not applicable; no change was applied.
+
+## Reconcile status (test run, 1 Dec 2026)
+
+- Status: still open.
+- Checked at: GenCV main 3d5395f (origin/main, unchanged from validation). No CHANGELOG file at the root or in apps/web.
+- Note: test run of draft P6; the v1.3 observation window has not ended (ends about 6 Dec 2026). This is not the official end-of-window reconcile.
+
+## Reconcile status (official, 1 Dec 2026)
+
+- Status: retired. Fixed by GenCV PR #91, squash 88978aad099b9f2f780f9f1487e7b907be90eec6.
+- Checked at: GenCV main a8d27a0a8161a772806360c719702c5af1812718. CHANGELOG.md now exists at the repo root and records the exception under Unreleased: "Approved exception (Pakem section 7): green PRs may be squash merged without asking. Approved by Arya 2 Nov 2026, without limit, GenCV only, does not apply to other projects." PR #91 changed only CHANGELOG.md.
+- Residual: PROJECT-SUPPLEMENT.md is still absent from GenCV main (not in the root listing), so the supplement half of the section 7 two-place recording duty is still unmet in the repo. The finding as written is about the CHANGELOG, and that half is now met.
+- Note: official end-of-window reconcile, 1 Dec 2026, per Arya's order to cut the v1.3 observation window short and accelerate Pakem v2.0. Verified via GitHub API from the VPS at the checked ref. No git command was run in any local or VPS clone.

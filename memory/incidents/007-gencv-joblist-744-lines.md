@@ -43,3 +43,15 @@ None; the rule version at the finding is Pakem v1.2.0, no adaptation yet.
 ## Rollback way
 
 Not applicable; no change was applied.
+
+## Reconcile status (test run, 1 Dec 2026)
+
+- Status: still open.
+- Checked at: GenCV main 3d5395f (origin/main, unchanged from validation). job-list.tsx still 917 lines, JobList still starts at line 173.
+- Note: the file is absent from the current checkout HEAD (feat/auth-ui 6cc08b4), because that branch does not contain the lowongan portal. The finding describes main, where the code is present, so it stands. Test run of draft P6; the v1.3 observation window has not ended (ends about 6 Dec 2026). This is not the official end-of-window reconcile.
+
+## Reconcile status (official, 1 Dec 2026)
+
+- Status: still open.
+- Checked at: GenCV main a8d27a0a8161a772806360c719702c5af1812718, read via GitHub API (the local gencv-sandbox clone must not be used for this: its single-branch feat/auth-ui refspec leaves refs/remotes/origin/main at 3d5395f). job-list.tsx is still 917 lines and JobList still starts at line 173. PR #94 (Prettier) did not reformat the file. PR #95, which splits JobList, is still open and not merged; its head d9d5d79bb946681086a654f1485d430f55d0ef1c touches job-list.tsx plus 16 new split files.
+- Note: official end-of-window reconcile, 1 Dec 2026, per Arya's order to cut the v1.3 observation window short and accelerate Pakem v2.0. Verified via GitHub API from the VPS at the checked ref. No git command was run in any local or VPS clone.

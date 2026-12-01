@@ -46,3 +46,16 @@ None; the rule version at the finding is Pakem v1.2.0, no adaptation yet.
 ## Rollback way
 
 Not applicable; no change was applied.
+
+## Reconcile status (test run, 1 Dec 2026)
+
+- Status: still open.
+- Checked at: IRIS main 6e903c7d (unchanged from validation). All 10 literal sites confirmed at the exact cited lines (aliases.rs:1309, audit.rs:585, 623, linked_mailboxes.rs:771, 784, 813, 910, 923, main.rs:4232).
+- Note: test run of draft P6; the v1.3 observation window has not ended (ends about 6 Dec 2026). This is not the official end-of-window reconcile.
+
+## Reconcile status (official, 1 Dec 2026)
+
+- Status: retired. Fixed by IRIS PR #65, squash fd368868d22b70c94cc7428513d529526d75aeb6.
+- Checked at: IRIS main d63bdf5d560be01a40e1eb84a9e2c9a3bc9c2375. All 10 cited sites are gone: aliases.rs:1309, audit.rs:585, 623, linked_mailboxes.rs:771, 784, 813, 910, 923, main.rs:4232 now assemble the string from parts (aliases.rs:1420 `["admin-", "pass"].concat()`, audit.rs:239, 242, 245, linked_mailboxes.rs:652, 655, 658, 816, main.rs:4232 `password: ["sec", "ret"].concat()`).
+- Residual, not part of this finding's cited evidence: 19 similar literal password sites remain in test modules outside the 4 files, in `pass: "...".into()` form: admin.rs:994, 1220; aliases.rs:1483, 1492, 1504, 1513; audit.rs:732; contacts.rs:333; linked_mailboxes.rs:633, 642, 958, 1028, 1101, 1132, 1162; pending_sends.rs:374, 383, 598; signatures.rs:133. Each is after the `mod tests` line in its file. One further mention, audit.rs:265, is doc prose ("A password of \"wrong-pass\" is refused with 401"), not a credential value. These residual sites need a new finding if Arya wants them tracked; they do not revive this finding.
+- Note: official end-of-window reconcile, 1 Dec 2026, per Arya's order to cut the v1.3 observation window short and accelerate Pakem v2.0. Verified via GitHub API from the VPS at the checked ref. No git command was run in any local or VPS clone.

@@ -43,3 +43,16 @@ None at the time of the finding; the rule version at the finding is Pakem v1.2.0
 ## Rollback way
 
 Not applicable; no change was applied.
+
+## Reconcile status (test run, 1 Dec 2026)
+
+- Status: still open.
+- Checked at: GenCV main 3d5395f (origin/main, unchanged from validation). server.ts:20 unchanged (`new MeowPay({ host: process.env.MEOWPAY_HOST!.trim(), apiKey: process.env.MEOWPAY_KEY!.trim() })`).
+- Note: the file is absent from the current checkout HEAD (feat/auth-ui 6cc08b4), because that branch does not contain MeowPay billing. The finding describes main, where the code is present, so it stands. Test run of draft P6; the v1.3 observation window has not ended (ends about 6 Dec 2026). This is not the official end-of-window reconcile.
+
+## Reconcile status (official, 1 Dec 2026)
+
+- Status: retired. Fixed by GenCV PR #92, squash 4e80573fadd53aa302988caf7906fa9829f933d6.
+- Checked at: GenCV main a8d27a0a8161a772806360c719702c5af1812718, read via GitHub API (the local gencv-sandbox clone must not be used for this: its single-branch feat/auth-ui refspec leaves refs/remotes/origin/main at 3d5395f). server.ts no longer reads process.env at all: panelFromEnv() now uses getBillingConfig() from lib/billing/config.ts, which reads MEOWPAY_HOST, MEOWPAY_KEY, and MEOWPAY_WEBHOOK_SECRET through optional chaining and throws a named error listing every missing variable ("Billing is not configured: missing ..."). No `!` on env remains in server.ts.
+- Note: the old count correction in this file (41 total, 6 in production) described commit 3d5395f and is superseded at this HEAD by the config module. The remaining known `!` site in client.ts:67 (maxBytes!) is unchanged and was already checked safe; it is not an env read.
+- Note: official end-of-window reconcile, 1 Dec 2026, per Arya's order to cut the v1.3 observation window short and accelerate Pakem v2.0. Verified via GitHub API from the VPS at the checked ref. No git command was run in any local or VPS clone.

@@ -44,3 +44,16 @@ None; the rule version at the finding is Pakem v1.2.0, no adaptation yet.
 ## Rollback way
 
 Not applicable; no change was applied.
+
+## Reconcile status (test run, 1 Dec 2026)
+
+- Status: still open.
+- Checked at: GenCV main 3d5395f (origin/main, unchanged from validation). No Prettier or Biome config, no format script in either package.json, ci.yml has no format step.
+- Note: test run of draft P6; the v1.3 observation window has not ended (ends about 6 Dec 2026). This is not the official end-of-window reconcile.
+
+## Reconcile status (official, 1 Dec 2026)
+
+- Status: retired. Fixed by GenCV PR #94, squash a8d27a0a8161a772806360c719702c5af1812718.
+- Checked at: GenCV main a8d27a0a8161a772806360c719702c5af1812718. .prettierrc.json exists at the repo root; `format` and `format:check` scripts exist in the root package.json and in apps/web/package.json; ci.yml has a format gate ("Check formatting of changed files"). PR #94 touched only 6 files (ci.yml, .prettierignore, .prettierrc.json, both package.json files, bun.lock), no source files.
+- Residual: the repo-wide reformat of about 170 files has not landed; the CI gate is scoped to files changed in the PR until it does (stated in the ci.yml comments). Pre-existing format drift outside changed files is still ungated.
+- Note: official end-of-window reconcile, 1 Dec 2026, per Arya's order to cut the v1.3 observation window short and accelerate Pakem v2.0. Verified via GitHub API from the VPS at the checked ref. No git command was run in any local or VPS clone.

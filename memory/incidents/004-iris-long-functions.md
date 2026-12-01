@@ -47,3 +47,16 @@ None; the rule version at the finding is Pakem v1.2.0, no adaptation yet.
 ## Rollback way
 
 Not applicable; no change was applied.
+
+## Reconcile status (test run, 1 Dec 2026)
+
+- Status: still open.
+- Checked at: IRIS main 6e903c7d (unchanged from validation). Function starts at the same lines (create_alias:243, delete_alias:409, set_catch_all:689, login:718); main.rs still 4380 lines.
+- Note: test run of draft P6; the v1.3 observation window has not ended (ends about 6 Dec 2026). This is not the official end-of-window reconcile.
+
+## Reconcile status (official, 1 Dec 2026)
+
+- Status: still open. Partially fixed by IRIS PR #67, squash dcf37fbecb61ec74dccc1571d026cf90372b24c4.
+- Checked at: IRIS main d63bdf5d560be01a40e1eb84a9e2c9a3bc9c2375. create_alias fell from 166 to 62 lines (431-493) and set_catch_all from 153 to 89 lines (890-979), each split into single-responsibility helpers. But delete_alias is unchanged at 124 lines (493-617); login is still 194 lines (718-912); main is still 315 lines (189-504); new_mail_count is still 107 lines (103-210); detail_from_email is still 104 lines (1655-1759); put_filter_script is still 112 lines (990-1102); main.rs is still 4380 lines; main.ts is 3651 lines. The finding's claim, several functions far longer than one screen, still holds.
+- Baseline correction: re-measured at the recorded commit 6e903c7 via API, create_alias is 166 lines (the finding is correct, the pusher's 161 is wrong) and set_catch_all is 153 lines, not 232 as the finding says and not 102 as the pusher measured. The 153 figure still supports the finding. Regression case 004 cites 232 and needs the same one-number correction.
+- Note: official end-of-window reconcile, 1 Dec 2026, per Arya's order to cut the v1.3 observation window short and accelerate Pakem v2.0. Verified via GitHub API from the VPS at the checked ref. No git command was run in any local or VPS clone.

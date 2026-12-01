@@ -42,3 +42,16 @@ None; the rule version at the finding is Pakem v1.2.0, no adaptation yet.
 ## Rollback way
 
 Not applicable; no change was applied.
+
+## Reconcile status (test run, 1 Dec 2026)
+
+- Status: still open.
+- Checked at: IRIS main 6e903c7d (unchanged from validation). package.json scripts unchanged (no test, lint, or format script); main.ts still 3650 lines; no test files under apps/web/src.
+- Note: test run of draft P6; the v1.3 observation window has not ended (ends about 6 Dec 2026). This is not the official end-of-window reconcile.
+
+## Reconcile status (official, 1 Dec 2026)
+
+- Status: retired. Fixed by IRIS PR #68, squash d63bdf5d560be01a40e1eb84a9e2c9a3bc9c2375.
+- Checked at: IRIS main d63bdf5d560be01a40e1eb84a9e2c9a3bc9c2375. apps/web/package.json now has `test` (vitest run), `test:watch`, `lint` (eslint .), `format` and `format:check` (prettier). vitest.config.ts, eslint.config.mjs, and .prettierrc.json exist under apps/web, and apps/web/src/site.test.ts exists as the first test file under apps/web/src.
+- Residual: main.ts is still 3651 lines with no test file covering it (site.test.ts does not cover main.ts); the format script covers only src/**/*.test.ts, vitest.config.ts, eslint.config.mjs, and .prettierrc.json, not main.ts. The 2 decisions still open with Arya are printWidth vs repo-wide format and follow-up tests for main.ts. The content of site.test.ts was not read in this pass, so the kind of test it holds was not verified, only its existence.
+- Note: official end-of-window reconcile, 1 Dec 2026, per Arya's order to cut the v1.3 observation window short and accelerate Pakem v2.0. Verified via GitHub API from the VPS at the checked ref. No git command was run in any local or VPS clone.
