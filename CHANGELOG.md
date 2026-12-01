@@ -2,6 +2,11 @@
 
 Every meaningful change to the Pakem rules is recorded here. The format follows semver for rules: MAJOR for a compatibility-breaking change (a Core rule changes), MINOR for a new rule or section that is compatible, PATCH for a clarification or wording fix with no change in meaning. The version a project pins is in that project's `pakem.yaml`, not here.
 
+## Unreleased
+
+- Finding 004 baseline correction: `set_catch_all` at IRIS main `6e903c7d` is 102 lines (689-790), not 232 as the finding said and not 153 as the official reconcile said. The pusher's 102 was correct. The other seven cited functions re-measured identical; the finding still holds and regression case 004 is corrected the same way.
+- Finding 007 retired: GenCV PR #95 merged 1 Dec 2026 (squash `44dd90f`), JobList split from 917 to 136 lines. Only finding 004 remains open.
+
 ## v2.0.0, 1 Dec 2026
 
 First public release (MIT, per decisions D2-D6: private until v2.0, public at v2.0). Decided by Arya 1 Dec 2026, with the v1.3 observation window cut short on his order to ship. The v1.3 and v1.4 draft work below ships in this version.
