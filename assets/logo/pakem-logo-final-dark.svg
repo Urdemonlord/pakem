@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" width="640" height="200" role="img" aria-label="Pakem logo, reversed for dark backgrounds">
+  <title>Pakem, reversed</title>
+  <desc>Reversed version of the Pakem logo for dark backgrounds. Petals and wordmark in white, center stays orange.</desc>
+  <g transform="translate(10,10) scale(0.5625)">
+    <g fill="none" stroke="#FFFFFF" stroke-width="12">
+      <ellipse cx="160" cy="88" rx="44" ry="68"/>
+      <ellipse cx="160" cy="232" rx="44" ry="68"/>
+      <ellipse cx="88" cy="160" rx="68" ry="44"/>
+      <ellipse cx="232" cy="160" rx="68" ry="44"/>
+    </g>
+    <circle cx="160" cy="160" r="16" fill="#FF4D00"/>
+  </g>
+  <text x="215" y="118" font-family="Arial, Helvetica, sans-serif" font-size="82" font-weight="900" letter-spacing="4" fill="#FFFFFF">PAKEM</text>
+  <text x="219" y="160" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" letter-spacing="6" fill="#BBBBBB">ENGINEERING STANDARD</text>
+</svg>

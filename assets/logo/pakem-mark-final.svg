@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-label="Pakem mark">
+  <title>Pakem mark</title>
+  <desc>Batik kawung: four petals around one center. Four petals: XP, DDD, Clean Code, KISS. Center: Context7.</desc>
+  <g fill="none" stroke="#111111" stroke-width="12">
+    <ellipse cx="160" cy="88" rx="44" ry="68"/>
+    <ellipse cx="160" cy="232" rx="44" ry="68"/>
+    <ellipse cx="88" cy="160" rx="68" ry="44"/>
+    <ellipse cx="232" cy="160" rx="68" ry="44"/>
+  </g>
+  <circle cx="160" cy="160" r="16" fill="#FF4D00"/>
+</svg>

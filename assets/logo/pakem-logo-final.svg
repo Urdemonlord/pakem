@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" width="640" height="200" role="img" aria-label="Pakem logo">
+  <title>Pakem</title>
+  <desc>Pakem engineering standard. Mark: batik kawung, four petals around one center. Four petals: XP, DDD, Clean Code, KISS. Center: Context7. Wordmark: PAKEM, with ENGINEERING STANDARD beneath.</desc>
+  <!-- Mark: kawung, scaled to 180 -->
+  <g transform="translate(10,10) scale(0.5625)">
+    <g fill="none" stroke="#111111" stroke-width="12">
+      <ellipse cx="160" cy="88" rx="44" ry="68"/>
+      <ellipse cx="160" cy="232" rx="44" ry="68"/>
+      <ellipse cx="88" cy="160" rx="68" ry="44"/>
+      <ellipse cx="232" cy="160" rx="68" ry="44"/>
+    </g>
+    <circle cx="160" cy="160" r="16" fill="#FF4D00"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="215" y="118" font-family="Arial, Helvetica, sans-serif" font-size="82" font-weight="900" letter-spacing="4" fill="#111111">PAKEM</text>
+  <text x="219" y="160" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" letter-spacing="6" fill="#555555">ENGINEERING STANDARD</text>
+</svg>

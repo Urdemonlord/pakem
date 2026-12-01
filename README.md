@@ -1,5 +1,7 @@
 # Pakem
 
+![Pakem logo](assets/logo/pakem-logo-final.svg)
+
 Global coding rules. A rulebook, not advice. Where it conflicts with old habits, it wins.
 
 Pakem is the engineering standard for every project, repo, and coding task: one set of rules, enforced the same way everywhere, that learns from real failures instead of opinions. Its soul is Ponytail, a senior dev who is lazy in the efficient sense. The best code is the code never written.
