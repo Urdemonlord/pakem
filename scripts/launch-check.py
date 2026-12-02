@@ -815,8 +815,14 @@ def check_json_ld(web_root, pages_dir):
                 text = f.read()
         except OSError:
             continue
-        text = HTML_COMMENT_RE.sub("", text)
-        text = JS_BLOCK_COMMENT_RE.sub("", text)
+        # A // comment containing a script block must not count:
+        # an empty block in a comment is not an empty block on the
+        # page. Line comments are stripped for JS/TS files only.
+        if _is_js_file(path):
+            text = strip_comments(_strip_js_line_comments(text))
+        else:
+            text = HTML_COMMENT_RE.sub("", text)
+            text = JS_BLOCK_COMMENT_RE.sub("", text)
         if pages_dir and os.path.abspath(path).startswith(
                 os.path.abspath(pages_dir)):
             rel = os.path.relpath(path, pages_dir)
@@ -870,7 +876,13 @@ def _robots_verdict(path):
             text = f.read()
     except OSError:
         return "none"
-    text = strip_comments(text)
+    # A // comment mentioning a robots meta tag must not count, the
+    # same class as the og:image and generateMetadata line-comment
+    # fixes: strip line comments for JS/TS files first.
+    if _is_js_file(path):
+        text = strip_comments(_strip_js_line_comments(text))
+    else:
+        text = strip_comments(text)
     meta_verdict = "none"
     span = metadata_span(text)
     if span:

@@ -108,6 +108,11 @@ check launch-fail-noindex-page-overrides-layout 1 "launch-web: noindex FAIL"
 check launch-fail-noindex-unresolvable 1 "launch-web: noindex FAIL"
 check launch-pass-noindex-layout-applies 0 "launch-web: 8 passed, 0 failed"
 check_absent launch-pass-jsonld-string 0 "launch-web: 8 passed, 0 failed" "launch-web: json-ld: skipped"
+# Round 5 (cron follow-up): a // comment mentioning a robots meta tag
+# does not count as noindex, and a // comment containing a script
+# block is not a JSON-LD block on the page.
+check launch-fail-noindex-line-comment 1 "launch-web: noindex FAIL"
+check_absent launch-pass-jsonld-line-comment 0 "launch-web: 8 passed, 0 failed" "launch-web: json-ld: skipped"
 # Round 4 (cron follow-up): a generateMetadata mention inside a comment
 # does not mark a page dynamic. The noindex fixture has no noindex signal
 # and must FAIL, the meta fixture has a literal duplicate title and must
