@@ -1,0 +1,31 @@
+# Pakem - llms.txt
+# One line per key file. Read CODING-RULES.md first, then the adapter for the stack.
+
+[CODING-RULES.md](CODING-RULES.md) - The Pakem engineering standard, full version. Source of truth.
+[CODING-RULES-mini.md](CODING-RULES-mini.md) - Short form of the standard, for a medium context window.
+[CODING-RULES-nano.md](CODING-RULES-nano.md) - Shortest form, for a very small context window. Keeps security, invariants, and proof discipline.
+[SKILL.md](SKILL.md) - Agent skill: how to install Pakem, run the checker, write a Pakem PR, judge a claim.
+[AGENTS.md](AGENTS.md) - Notes for agents working in this repo or adopting Pakem in another project.
+[README.md](README.md) - Human-readable introduction: what Pakem is, how to install it, how to use it.
+[CHANGELOG.md](CHANGELOG.md) - Version history and what each release changed.
+[CONFORMANCE.md](CONFORMANCE.md) - How to judge whether a project applied Pakem. Statuses: Conformant, Partial, Not evaluated. No percentage score.
+[GLOSSARY.md](GLOSSARY.md) - Terms. Read before arguing about a term.
+[COMPATIBILITY.md](COMPATIBILITY.md) - Version compatibility and upgrade notes. Read before upgrading a pinned version.
+[adapters/rust.md](adapters/rust.md) - Rust adapter.
+[adapters/typescript.md](adapters/typescript.md) - TypeScript adapter.
+[adapters/python.md](adapters/python.md) - Python adapter.
+[adapters/deploy.md](adapters/deploy.md) - Deploy adapter.
+[scripts/install.sh](scripts/install.sh) - One-command installer. Copies the checker, writes pakem.yaml pinned to the version, optional CI workflow and PR template.
+[scripts/test-install.sh](scripts/test-install.sh) - End-to-end tests for the installer.
+[scripts/pakem-check.sh](scripts/pakem-check.sh) - The checker. Runs the checks declared in pakem.yaml, plus the no-justification-comments scan.
+[scripts/launch-check.py](scripts/launch-check.py) - Launch checks for a public web project (meta, title, description, robots, JSON-LD, web vitals).
+[templates/workflows/pakem-check.yml](templates/workflows/pakem-check.yml) - CI workflow. Runs the checker on push and pull requests.
+[templates/PULL_REQUEST_TEMPLATE.md](templates/PULL_REQUEST_TEMPLATE.md) - PR template with Definition of Done and Engineering Evidence format.
+[templates/LAUNCH_CHECKLIST.md](templates/LAUNCH_CHECKLIST.md) - Launch DoD checklist for a public web project. Machine items are checked by launch-web.
+[templates/PROJECT-SUPPLEMENT.md](templates/PROJECT-SUPPLEMENT.md) - Project supplement template. Records a project's exceptions and adapter choices.
+[templates/PRIVACY_ID.md](templates/PRIVACY_ID.md) - Indonesian privacy policy template (not legal advice).
+[templates/TERMS_ID.md](templates/TERMS_ID.md) - Indonesian terms of service template (not legal advice).
+[examples/](examples/) - Correct and incorrect examples taken from real cases.
+[memory/incidents/](memory/incidents/) - Findings that ground rule changes. A rule changes only after two findings share a root cause.
+[memory/regression-cases/](memory/regression-cases/) - Regression cases, kept as proof.
+[docs/adr/](docs/adr/) - Architecture decision records.
