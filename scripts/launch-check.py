@@ -108,6 +108,18 @@ ROBOTS_INDEX_FALSE_RE = re.compile(r"""\bindex\s*:\s*false\b""")
 ROBOTS_NOINDEX_RE = re.compile(
     r"""\brobots\s*:\s*['"][^'"]*noindex[^'"]*['"]""", re.IGNORECASE)
 
+
+def strip_comments(text):
+    """Text with HTML comments and JS block comments removed.
+
+    The generateMetadata checks use this so a mention inside a comment
+    does not mark a page dynamic. Same strip the og:image, JSON-LD,
+    and noindex checks already apply.
+    """
+    text = HTML_COMMENT_RE.sub("", text)
+    text = JS_BLOCK_COMMENT_RE.sub("", text)
+    return text
+
 PAGE_NAMES = ("page.tsx", "page.ts", "page.jsx", "page.js")
 LAYOUT_NAMES = ("layout.tsx", "layout.ts", "layout.jsx", "layout.js")
 FAVICON_NAMES = ("favicon.ico", "favicon.png", "favicon.svg",
@@ -401,7 +413,7 @@ def check_meta(project_dir, web_root, pages_dir):
         except OSError:
             failures.append(f"{rel}: unreadable")
             continue
-        if "generateMetadata" in text:
+        if "generateMetadata" in strip_comments(text):
             skipped.append(rel)
             continue
         if path.endswith(".html"):
@@ -647,7 +659,7 @@ def check_noindex(project_dir, web_root, pages_dir, routes):
                     text = f.read()
             except OSError:
                 continue
-            if "generateMetadata" in text:
+            if "generateMetadata" in strip_comments(text):
                 dynamic = True
             if _file_has_noindex(path):
                 break

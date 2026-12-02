@@ -77,6 +77,12 @@ check launch-pass-jsonld-js 0 "launch-web: json-ld: skipped"
 check launch-fail-jsonld 1 "launch-web: json-ld FAIL"
 check launch-fail-jsonld-nocontext 1 "launch-web: json-ld FAIL"
 check launch-fail-noindex 1 "launch-web: noindex FAIL"
+# Round 4 (cron follow-up): a generateMetadata mention inside a comment
+# does not mark a page dynamic. The noindex fixture has no noindex signal
+# and must FAIL, the meta fixture has a literal duplicate title and must
+# FAIL it, instead of both being silently skipped.
+check launch-fail-noindex-generateMetadata-comment 1 "launch-web: noindex FAIL"
+check launch-fail-meta-generateMetadata-comment 1 "duplicate title 'Home'"
 check fail-justification 1 "FAIL [no-justification-comments]"
 check fail-good-enough 1 "FAIL [no-justification-comments]"
 check fail-string-then-comment 1 "FAIL [no-justification-comments]"
