@@ -1,6 +1,6 @@
 # Global Coding Rules (Pakem)
 
-Version: v2.0.0 (1 Dec 2026). Date: 1 Dec 2026. Status: applies GLOBALLY to all projects, repos, and coding work going forward.
+Version: v2.1.0 (2 Dec 2026). Date: 2 Dec 2026. Status: applies GLOBALLY to all projects, repos, and coding work going forward.
 Origin: the Universal Herd coding rules (`workspace/universal-herd/CODING-RULES.md`, 28 Nov 2026), generalized on Arya's order, 28 Nov 2026 12:28 WIB.
 Note: the Indonesian original of v1.1.0 is archived at `archive/pakem-v1.1.0-id/CODING-RULES.md`. This English version is the source of truth.
 This document is the rulebook, not advice. Where it conflicts with old habits, it wins. Where a project-specific rule conflicts with it, it wins, unless Arya explicitly approves the exception.
@@ -190,6 +190,24 @@ DoD differs by PR type, so that rules made to raise quality do not turn into adm
 - [ ] Ponytail review done, with the same closing.
 - [ ] No live-verification screenshot or log, no bug injection, and no runtime smoke test is needed, because no runtime behavior changes. When a PR claimed as non-runtime turns out to touch runtime behavior, that PR moves to the runtime DoD.
 
+### Launch DoD (web projects facing the public) [Conditional: applies to a web project at launch]
+
+A launch is a runtime change, so the Runtime PR DoD above applies first. On top of it, the launch checklist in `templates/LAUNCH_CHECKLIST.md` must be complete, with evidence, not claims.
+
+- [ ] Machine-checked items pass in `scripts/pakem-check.sh` output (the `launch-web` check, in a project that declares a `launch:` section in `pakem.yaml`): a 404 page file exists, `robots.txt` exists, `sitemap.xml` exists and parses, a favicon exists, every page has a unique title and a unique description (except a page that builds its metadata with `generateMetadata`, whose title and description are verified in the live smoke test instead), an `og:image` exists, any JSON-LD on a page parses and carries `@context` and `@type`, and every route the project declares in `programmatic_routes:` carries a `noindex` signal. The HTTP 404 status itself is machine-checked only when a `live_url` is set; without one, the status is proven by the live smoke test, not by the file check.
+- [ ] Manual items are proven with a screenshot or a browser smoke test, not claimed: loading states, form error states, a thank you page after submit, mobile breakpoints, and an alt-text audit (meaningful images get a description, decorative images get an empty `alt`).
+- [ ] Core Web Vitals are measured on field data (75th percentile, via PageSpeed Insights) and meet the "good" thresholds: LCP at most 2.5 seconds, INP at most 200 milliseconds, CLS at most 0.1. This is a manual checklist item, not a CI gate: a Lighthouse CI gate is stronger but adds load to every web PR, so the checklist comes first and the gate only if it proves necessary. If PageSpeed Insights reports no field data yet (a new site has no visitors before launch), record "field data unavailable" in the launch PR and re-measure when PSI first reports field data, no later than 28 days after launch.
+- [ ] Structured data matches the visible page: for each page carrying JSON-LD, the markup describes what the page actually shows. Spot-checked in the launch PR, not claimed.
+- [ ] No programmatic or user-generated page is indexed without a recorded human review. The review record names the page, the reviewer, and the date; until then the page stays `noindex`.
+
+### Structured data and indexability (group C)
+
+Two rules for web projects, in this section and not in section 10, because they are not security.
+
+- **C1 Structured data must be valid and match the visible page.** JSON-LD on a page must parse, carry `@context` and `@type`, and describe the content the visitor actually sees. Markup that does not match the visible content is a violation of the Google structured data policies, not a shortcut. Reference: Google Search Central, structured data policies; strategy section 4.2.
+- **C2 Programmatic and user-generated pages default to `noindex` until a human reviews them.** Any page generated at scale or published by a user stays out of the index until a recorded human review approves it. The project declares its programmatic routes in `programmatic_routes:` under the `launch:` section of `pakem.yaml`, and the machine check verifies the `noindex` signal on each. A route that passes human review leaves the check by being removed from `programmatic_routes:`; the review record (page, reviewer, date) stays in the launch PR or project docs. Curated job-board routes are never declared there: GenCV job pages are curated listings, and indexing them is the product, not user-published pages under the Google user-generated spam guidance of 26 Oct 2026. Reference: Google Search Central, spam policies (scaled content abuse, Mar 2024, extended May 2026 to AI Overviews and AI Mode) and user-generated spam guidance, 26 Oct 2026; strategy section 4.2.
+- [ ] The HTTP statuses were verified against the live URL when one exists (`live_url` in `pakem.yaml`); without a live URL, the file checks pass and the status check is recorded as unverified in the PR body.
+
 ## 6. Engineering Evidence [Core]
 
 Every engineering claim needs evidence, in the same standard format in all PRs and reports. This format unites XP, DDD, Clean Code, and Ponytail: not what is claimed, but what is proven.
@@ -293,4 +311,19 @@ This is the single source for security rules. Older notes scattered in `AGENTS.m
 - Credentials move only through approved flows: the Secure Vault, a connector, or the browser sign-in. Never paste a credential in chat, never store one in an ordinary file, never log one.
 - Call out injection, auth gaps, unsafe deserialization, and exposed ports when they are seen, even when nobody asked.
 - A public repo is never the source of truth for private runtime configuration. See `COMPATIBILITY.md`.
+
+### Application security (A1-A10)
+
+The bullets above cover secrets. The rules below cover the application itself. Each rule names its OWASP reference; correct and incorrect examples are in `examples/10-security.md`. A rule marked conditional applies only when its condition holds.
+
+- **A1 Validate input at the trust boundary [Core].** Reject what does not match an allowlist; never trust the shape of data from the client. Reference: OWASP Top 10 2021, A03 Injection; ASVS 5.1.
+- **A2 Parameterized queries always; encode output for its context [Core].** No SQL built from string concatenation. HTML output is encoded for its context, and Markdown or other user content rendered as HTML is sanitized first. "Sanitize the input and trust the output" is not a defense. Reference: OWASP Top 10 2021, A03 Injection.
+- **A3 Authorize on the server, on every request [Core].** Deny by default, check ownership of the resource before read or write, check roles on the server, never in the UI alone. Reference: OWASP Top 10 2021, A01 Broken Access Control.
+- **A4 Local passwords are Argon2id only [Conditional: applies when the product stores local passwords].** Argon2id minimum 19 MiB memory, 2 passes, 1 lane. No fast hash, no plaintext, no unsalted hash. Reference: OWASP Top 10 2021, A02 Cryptographic Failures; OWASP Authentication Cheat Sheet.
+- **A5 Sessions are server state with a random ID [Conditional: applies when the product has sessions].** Session ID from a CSPRNG, minimum 64-bit entropy, regenerated at login and at privilege change. Idle timeout 15-30 minutes plus an absolute timeout. Cookie HttpOnly, Secure, SameSite=Lax or Strict. State lives on the server, so revoke is instant. Reference: OWASP Session Management Cheat Sheet.
+- **A6 Password reset leaks nothing [Conditional: applies when the product has local passwords and reset].** Reset token random and short-lived. The answer is identical whether the email exists or not. The reset endpoint is rate limited. Reference: OWASP Authentication Cheat Sheet.
+- **A7 Uploads are allowlisted, bounded, and renamed [Conditional: applies when the product accepts file uploads].** Allowlist of file types checked from file content, not the Content-Type header. Limit size, count, and name length. Rename with an application-generated random name. Store outside the webroot, serve through a handler that maps an ID to a file, only for authorized users, protected against CSRF. Antivirus scan is an extra layer, not a replacement for the allowlist. Reference: OWASP File Upload Cheat Sheet; CWE-434.
+- **A8 Rate limit every auth endpoint [Core].** Login, reset, and registration limit attempts per IP, with backoff and a generic error message. Starting point: 5 attempts per minute per IP. A missing application rate limit is not fixed by a firewall ban that can lock out the owner. The application limit alone does not stop such a ban either: a firewall policy that bans after a few failures in a longer window can still lock out the owner, so the firewall policy for the login path needs separate review. Reference: OWASP Authentication Cheat Sheet; findings 012 and 014.
+- **A9 Generic errors to the user, detail only to the server log [Core].** Debug mode and stack traces are never on in production. The user gets a generic message plus a trackable error code; the stack trace, query, and internal file names go to the server log only. Reference: OWASP Top 10 2021, A05 Security Misconfiguration.
+- **A10 Databases and internal services are not public [Conditional: applies when the project deploys a database or internal service].** The database user has least privilege, and its credentials are not the application credentials. This is deploy configuration, recorded in the deploy adapter, not application code. Reference: OWASP Top 10 2021, A05 Security Misconfiguration.
 - Security and credentials may never be cut by Ponytail, and may not be excepted quietly. See section 7 for the exception process.

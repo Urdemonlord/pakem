@@ -16,12 +16,18 @@
 #
 # Checks run in the order test, lint, format, build. Only the checks the
 # project declares are run, and at least one must be declared. After the
-# declared checks, one built-in Pakem check always runs:
-# no-justification-comments (section 3 Clean Code). It scans the project's
-# tracked source files for comments that justify a shortcut. The phrase
-# list lives in the scanner below, as data, not in a comment, so the
-# scanner never flags this file for documenting it. A flagged comment
-# must be removed or replaced by a test, not reworded to dodge the scan.
+# declared checks, two built-in Pakem checks run:
+# no-justification-comments (section 3 Clean Code), which always runs and
+# scans the project's tracked source files for comments that justify a
+# shortcut. The phrase list lives in the scanner below, as data, not in a
+# comment, so the scanner never flags this file for documenting it. A
+# flagged comment must be removed or replaced by a test, not reworded to
+# dodge the scan. And launch-web (section 5 Launch DoD), which runs only
+# when pakem.yaml declares a `launch:` section with web_root; it checks
+# robots, sitemap, favicon, the 404 page, og:image, and per-page
+# title/description. Its code lives in scripts/launch-check.py next to
+# this script, so a project that copies this script must copy that file
+# too.
 #
 # This script only reads and runs. It never writes files, never removes
 # anything, never pushes. Exit 0 when every declared check passes,
@@ -33,6 +39,7 @@
 
 set -u
 PROJECT_DIR="${1:-.}"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PAKEM_FILE="$PROJECT_DIR/pakem.yaml"
 
 if [ ! -f "$PAKEM_FILE" ]; then
@@ -109,6 +116,9 @@ echo "---"
 
 FAILED=0
 PASSED=0
+# Resolve to an absolute path before cd, so the built-in checks below
+# still address the project dir after the cd.
+PROJECT_DIR="$(cd "$PROJECT_DIR" && pwd)"
 cd "$PROJECT_DIR" || exit 2
 while IFS="$(printf '\t')" read -r name cmd; do
   [ -z "$name" ] && continue
@@ -124,6 +134,32 @@ while IFS="$(printf '\t')" read -r name cmd; do
 done <<EOF
 $CHECKS
 EOF
+
+# Built-in Pakem check: launch-web (section 5 Launch DoD).
+# Runs only when pakem.yaml declares a `launch:` mapping. The checker
+# lives in scripts/launch-check.py. Its exit codes: 0 pass, 1 a check
+# failed, 2 no launch section (skip), 3 invalid launch configuration
+# (fail, never a silent skip). A missing launch-check.py is a failure
+# too, never a skip: python exits 2 for a missing file, which would
+# otherwise read as "no launch section".
+echo "run [launch-web]: machine checks for the Launch DoD (skipped when pakem.yaml has no launch: section)"
+if [ ! -f "$SCRIPT_DIR/launch-check.py" ]; then
+  echo "FAIL [launch-web]: scripts/launch-check.py is missing"
+  FAILED=$((FAILED + 1))
+else
+  python3 "$SCRIPT_DIR/launch-check.py" "$PROJECT_DIR"
+  LAUNCH_RC=$?
+  if [ "$LAUNCH_RC" -eq 0 ]; then
+    echo "PASS [launch-web]"
+    PASSED=$((PASSED + 1))
+  elif [ "$LAUNCH_RC" -eq 2 ]; then
+    echo "SKIP [launch-web]: no launch: section in pakem.yaml"
+  else
+    echo "FAIL [launch-web]: see launch-check.py output above"
+    FAILED=$((FAILED + 1))
+  fi
+fi
+echo "---"
 
 # Built-in Pakem check: no-justification-comments (section 3 Clean Code).
 # A comment must never justify a shortcut. The scanner reads only comment
