@@ -139,18 +139,25 @@ EOF
 # Runs only when pakem.yaml declares a `launch:` mapping. The checker
 # lives in scripts/launch-check.py. Its exit codes: 0 pass, 1 a check
 # failed, 2 no launch section (skip), 3 invalid launch configuration
-# (fail, never a silent skip).
+# (fail, never a silent skip). A missing launch-check.py is a failure
+# too, never a skip: python exits 2 for a missing file, which would
+# otherwise read as "no launch section".
 echo "run [launch-web]: machine checks for the Launch DoD (skipped when pakem.yaml has no launch: section)"
-python3 "$SCRIPT_DIR/launch-check.py" "$PROJECT_DIR"
-LAUNCH_RC=$?
-if [ "$LAUNCH_RC" -eq 0 ]; then
-  echo "PASS [launch-web]"
-  PASSED=$((PASSED + 1))
-elif [ "$LAUNCH_RC" -eq 2 ]; then
-  echo "SKIP [launch-web]: no launch: section in pakem.yaml"
-else
-  echo "FAIL [launch-web]: see launch-check.py output above"
+if [ ! -f "$SCRIPT_DIR/launch-check.py" ]; then
+  echo "FAIL [launch-web]: scripts/launch-check.py is missing"
   FAILED=$((FAILED + 1))
+else
+  python3 "$SCRIPT_DIR/launch-check.py" "$PROJECT_DIR"
+  LAUNCH_RC=$?
+  if [ "$LAUNCH_RC" -eq 0 ]; then
+    echo "PASS [launch-web]"
+    PASSED=$((PASSED + 1))
+  elif [ "$LAUNCH_RC" -eq 2 ]; then
+    echo "SKIP [launch-web]: no launch: section in pakem.yaml"
+  else
+    echo "FAIL [launch-web]: see launch-check.py output above"
+    FAILED=$((FAILED + 1))
+  fi
 fi
 echo "---"
 

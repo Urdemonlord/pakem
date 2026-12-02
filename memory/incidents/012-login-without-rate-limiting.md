@@ -24,7 +24,7 @@ The login handler was written with a generic error message but no attempt counti
 
 ## Tried solutions
 
-Nothing has been tried; the survey was observation only. The fix recommended is rule A8: limit attempts per IP on login, reset, and registration (starting point 5 attempts per minute per IP), with backoff and the generic error message Paws already returns.
+Nothing has been tried; the survey was observation only. The fix recommended is rule A8: limit attempts per IP on login, reset, and registration (starting point 5 attempts per minute per IP), with backoff and the generic error message Paws already returns. The application limit alone does not prevent the fail2ban lockout described in Side effects; the firewall policy for the login path needs separate review.
 
 ## Test evidence
 

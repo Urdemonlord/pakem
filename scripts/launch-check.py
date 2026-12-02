@@ -11,7 +11,11 @@
 #     live_url: https://example.com  # optional; enables HTTP status checks
 #     programmatic_routes:  # optional; routes generated at scale or
 #       - "resep/[slug]"    # published by users, each must carry noindex
-#                           # until a human review approves it (rule C2)
+#                           # until a human review approves it (rule C2).
+#                           # A reviewed route leaves the check by being
+#                           # removed from this list (the review record
+#                           # stays in the launch PR or project docs);
+#                           # curated job-board routes are never listed.
 #
 # Checks: robots, sitemap, favicon, not-found page, og:image,
 # title/description presence plus uniqueness per page, JSON-LD validity
@@ -19,9 +23,9 @@
 # per field like Next.js does: a page's own literal wins, otherwise the
 # nearest layout up the chain that declares the field, and those
 # effective values count toward uniqueness. og:image counts from a real
-# <meta property="og:image"> or <meta name="og:image"> tag, or from an
-# openGraph.images entry in metadata, not from a mention in a comment
-# or prose. A Next.js generator
+# <meta property="og:image"> tag, or from an openGraph.images entry in
+# metadata, not from a name-only tag, a mention in a comment, or prose.
+# A Next.js generator
 # file (robots.ts, sitemap.ts) counts where a static file would, because
 # that is what the framework serves, but only on file presence: a static
 # sitemap.xml is parsed for <loc> entries, a generator is not run, so its
@@ -30,7 +34,9 @@
 # and a static scan cannot compare it. JSON-LD (rule C1) is checked only
 # where it is literal text: a block built by a JS expression
 # (JSON.stringify, dangerouslySetInnerHTML) cannot be evaluated
-# statically, so it is listed as skipped, not failed. Whether the
+# statically, so it is listed as skipped, not failed. A block that
+# parses as JSON is validated even when a string inside it mentions
+# those markers; an empty block fails. Whether the
 # markup matches the visible page cannot be checked statically at all;
 # that is manual item H6 in templates/LAUNCH_CHECKLIST.md. The noindex
 # check (rule C2) runs only on routes the project declares in
@@ -38,6 +44,10 @@
 # a curated listing (GenCV job pages) is intentionally indexed, so an
 # undeclared route is never failed for lacking noindex. A declared route
 # whose page uses generateMetadata is listed as skipped, not failed.
+# Noindex resolves page-over-layout: the page's own literal robots
+# wins over a layout's, and a robots value that cannot be resolved
+# statically is unverifiable, so the route fails instead of passing
+# on the layout's word.
 # The HTTP status of the 404 page
 # (and the 200 of robots, sitemap, favicon) is only checked when live_url
 # is set; without it the check verifies the files exist and the status is
@@ -61,22 +71,225 @@ except ImportError:
     sys.exit(3)
 
 
-def quoted_value(text, key):
-    """Value of `key: '...'` or `key: "..."` in text, or "".
-
-    The closing quote must match the opening quote, so an apostrophe
-    inside a double-quoted value (or the reverse) survives intact.
-    """
-    for quote in ("'", '"'):
-        m = re.search(re.escape(key) + r"""\s*:\s*""" + quote +
-                      r"""([^""" + quote + r"""]*)""" + quote, text)
-        if m:
-            return m.group(1)
-    return ""
+def _is_js_file(path):
+    return path.endswith((".tsx", ".ts", ".jsx", ".js"))
 
 
-TITLE_KEY_RE = re.compile(r"""\btitle\s*:""")
-DESC_KEY_RE = re.compile(r"""\bdescription\b""")
+def _strip_js_line_comments(text):
+    """Text with // line comments removed, for JS/TS files only.
+
+    Lexical: a // inside a string, a template literal, or a block
+    comment is not a comment, and block comments are passed through
+    untouched so strip_comments can remove them after. Never apply to
+    .html: a // in unquoted markup text would be mangled."""
+    out = []
+    i = 0
+    n = len(text)
+    while i < n:
+        c = text[i]
+        if c in ("'", '"', "`"):
+            quote = c
+            j = i + 1
+            while j < n:
+                if text[j] == "\\":
+                    j += 2
+                    continue
+                if text[j] == quote:
+                    j += 1
+                    break
+                j += 1
+            out.append(text[i:j])
+            i = j
+        elif text.startswith("//", i):
+            j = text.find("\n", i)
+            i = n if j == -1 else j
+        elif text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            k = n if j == -1 else j + 2
+            out.append(text[i:k])
+            i = k
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+GENERATE_METADATA_RE = re.compile(
+    r"""export\s+(?:async\s+)?function\s+generateMetadata\b|"""
+    r"""export\s+const\s+generateMetadata\s*=""")
+
+
+def _has_generate_metadata(path, text):
+    """True when the file really exports generateMetadata.
+
+    A mention inside a comment (any kind) or in prose does not count,
+    and a plain .html page never has it. Only an exported function or
+    const declaration in a JS/TS file marks the page dynamic."""
+    if not _is_js_file(path):
+        return False
+    text = strip_comments(_strip_js_line_comments(text))
+    return bool(GENERATE_METADATA_RE.search(text))
+
+
+def _skip_ws_comments(text, i, end):
+    """Index of the next meaningful char at or after i."""
+    while i < end:
+        if text[i] in " \t\r\n":
+            i += 1
+        elif text.startswith("//", i):
+            j = text.find("\n", i)
+            i = end if j == -1 else j + 1
+        elif text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            i = end if j == -1 else j + 2
+        else:
+            break
+    return i
+
+
+def _scan_value_end(text, i, end):
+    """Index just past a value starting at i: the comma or closing
+    brace at the caller's depth. Strings, template literals, comments,
+    and nested (), [], {} are skipped as units."""
+    depth = 0
+    while i < end:
+        c = text[i]
+        if c in ("'", '"', "`"):
+            quote = c
+            i += 1
+            while i < end:
+                if text[i] == "\\":
+                    i += 2
+                    continue
+                if text[i] == quote:
+                    i += 1
+                    break
+                i += 1
+        elif text.startswith("//", i):
+            j = text.find("\n", i)
+            i = end if j == -1 else j + 1
+        elif text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            i = end if j == -1 else j + 2
+        elif c in "([{":
+            depth += 1
+            i += 1
+        elif c in ")]}":
+            if depth == 0:
+                return i
+            depth -= 1
+            i += 1
+        elif c == "," and depth == 0:
+            return i
+        else:
+            i += 1
+    return i
+
+
+def _classify_value(value):
+    """(kind, text) for a top-level value. kind is "string" (text is
+    the unquoted content), "object" (text is the literal including
+    braces), "identifier" (text is the bare name), or "other" (call,
+    template literal, expression)."""
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+        inner = value[1:-1]
+        if value[0] not in inner.replace("\\" + value[0], ""):
+            return "string", inner.replace("\\" + value[0], value[0])
+    if value.startswith("{") and value.endswith("}"):
+        return "object", value
+    if re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]*", value):
+        return "identifier", value
+    return "other", value
+
+
+def _top_level_fields(span):
+    """Direct (top-level) key/value pairs of a JS object literal.
+
+    span is the object literal text including its outer braces, as
+    returned by metadata_span, or the 1500-char fallback window when
+    the literal cannot be delimited (then it is parsed to its end).
+    Returns {key: (kind, value)}; see _classify_value for the kinds.
+    Only direct properties are returned: a nested
+    `openGraph: { title: ... }` never counts as the page title.
+    Comments inside the literal are skipped, so a commented-out key
+    does not count. Returns {} when the span holds no object."""
+    span = span.strip()
+    open_at = span.find("{")
+    if open_at == -1:
+        return {}
+    if span.startswith("{") and span.endswith("}"):
+        i = 1
+        end = len(span) - 1
+    else:
+        i = open_at + 1
+        end = len(span)
+    fields = {}
+    while i < end:
+        i = _skip_ws_comments(span, i, end)
+        if i >= end or span[i] == "}":
+            break
+        if span[i] in ("'", '"'):
+            quote = span[i]
+            j = i + 1
+            chars = []
+            while j < end and span[j] != quote:
+                if span[j] == "\\":
+                    j += 2
+                    continue
+                chars.append(span[j])
+                j += 1
+            key = "".join(chars)
+            i = j + 1
+        else:
+            m = re.match(r"[A-Za-z_$][A-Za-z0-9_$]*", span[i:end])
+            if not m:
+                i += 1
+                continue
+            key = m.group(0)
+            i += len(key)
+        i = _skip_ws_comments(span, i, end)
+        if i < end and span[i] == ":":
+            i = _skip_ws_comments(span, i + 1, end)
+            start = i
+            i = _scan_value_end(span, i, end)
+            fields[key] = _classify_value(span[start:i].strip())
+        elif i < end and span[i] in (",", "}"):
+            fields[key] = ("identifier", key)
+        else:
+            i = _scan_value_end(span, i, end)
+        i = _skip_ws_comments(span, i, end)
+        if i < end and span[i] == ",":
+            i += 1
+    return fields
+
+
+def _resolve_field(fields, key, text):
+    """(value, is_blank_literal) for one direct metadata property.
+
+    A string counts as-is; a title object resolves its literal
+    `absolute` first, then `default`; an identifier or shorthand
+    resolves through a const of the same name declared before the
+    metadata. Anything else (call, template, expression) has no
+    literal value. A blank string is a literal, so it returns
+    ("", True) instead of ("", False)."""
+    if key not in fields:
+        return "", False
+    kind, value = fields[key]
+    if kind == "string":
+        return value.strip(), not value.strip()
+    if kind == "object" and key == "title":
+        inner = _top_level_fields(value)
+        for sub in ("absolute", "default"):
+            if sub in inner and inner[sub][0] == "string":
+                resolved = inner[sub][1]
+                return resolved.strip(), not resolved.strip()
+        return "", False
+    if kind == "identifier":
+        const = const_value_before(text, value)
+        if const != "":
+            return const.strip(), not const.strip()
+        return "", False
+    return "", False
 HTML_TITLE_RE = re.compile(r"<title[^>]*>([^<]+)</title>", re.IGNORECASE)
 HTML_DESC_RE = re.compile(
     r"""<meta\s+[^>]*name\s*=\s*['"]description['"][^>]*content\s*=\s*(['"])(.*?)\1""",
@@ -84,12 +297,14 @@ HTML_DESC_RE = re.compile(
 HTML_DESC_RE2 = re.compile(
     r"""<meta\s+[^>]*content\s*=\s*(['"])(.*?)\1[^>]*name\s*=\s*['"]description['"]""",
     re.IGNORECASE)
-# A real og:image declaration only: a <meta> tag whose property or name
-# is exactly og:image. A bare mention of the string in a comment or in
-# prose does not count. HTML comments and JS block comments are stripped
-# first, so a commented-out tag does not count either.
+# A real og:image declaration only: a <meta> tag whose property is
+# exactly og:image. The Open Graph protocol requires property=, so a
+# name-only tag does not count. A bare mention of the string in a
+# comment or in prose does not count either. HTML comments and JS
+# block comments are stripped first, so a commented-out tag does not
+# count either.
 OG_META_RE = re.compile(
-    r"""<meta\s[^>]*\b(?:property|name)\s*=\s*['"]og:image['"]""",
+    r"""<meta\s[^>]*\bproperty\s*=\s*['"]og:image['"]""",
     re.IGNORECASE)
 HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 JS_BLOCK_COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
@@ -102,19 +317,15 @@ HTML_NOINDEX_RE = re.compile(
 HTML_NOINDEX_RE2 = re.compile(
     r"""<meta\s+[^>]*content\s*=\s*(['"])(.*?)\1[^>]*name\s*=\s*['"]robots['"]""",
     re.IGNORECASE)
-# Next.js metadata robots: { index: false } or robots: "noindex".
-# The span is the metadata object literal only (see metadata_span).
-ROBOTS_INDEX_FALSE_RE = re.compile(r"""\bindex\s*:\s*false\b""")
-ROBOTS_NOINDEX_RE = re.compile(
-    r"""\brobots\s*:\s*['"][^'"]*noindex[^'"]*['"]""", re.IGNORECASE)
 
 
 def strip_comments(text):
     """Text with HTML comments and JS block comments removed.
 
-    The generateMetadata checks use this so a mention inside a comment
-    does not mark a page dynamic. Same strip the og:image, JSON-LD,
-    and noindex checks already apply.
+    Line comments are not stripped here: _strip_js_line_comments does
+    that for JS/TS files only, because a // in unquoted HTML text
+    would be mangled. Callers that need all three kinds strip line
+    comments first, then this.
     """
     text = HTML_COMMENT_RE.sub("", text)
     text = JS_BLOCK_COMMENT_RE.sub("", text)
@@ -144,20 +355,68 @@ def _skip_dirs(parts, app_root):
                (app_root and p in SKIP_APP_ONLY) for p in parts)
 
 
+class _DuplicateKeyError(ValueError):
+    pass
+
+
+def _construct_strict_mapping(loader, node):
+    """Mapping constructor that rejects duplicate keys.
+
+    yaml.safe_load silently lets a later key replace an earlier one,
+    so a duplicated `web_root:` would pass with the wrong value. A
+    duplicate key anywhere in pakem.yaml is a config error, not a
+    value to guess at."""
+    loader.flatten_mapping(node)
+    mapping = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node, deep=True)
+        if key in mapping:
+            raise _DuplicateKeyError(
+                f"duplicate key {key!r} in pakem.yaml "
+                f"(line {key_node.start_mark.line + 1})")
+        mapping[key] = loader.construct_object(value_node, deep=True)
+    return mapping
+
+
+class _StrictLoader(yaml.SafeLoader):
+    pass
+
+
+_StrictLoader.add_constructor(
+    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
+    _construct_strict_mapping)
+
+
 def load_launch(project_dir):
     """Return (config, error, code). Code 2 means no launch section
     (the caller skips the check); code 3 means the section exists but
-    is invalid (the caller fails, never silently skips)."""
+    is invalid (the caller fails, never silently skips). A duplicate
+    key anywhere in pakem.yaml is invalid too. The file is read twice:
+    once leniently, to tell absence from invalidity, and once
+    strictly, and only when a launch section is present, so a project
+    without one is never failed for a duplicate elsewhere."""
     path = os.path.join(project_dir, "pakem.yaml")
     try:
         with open(path, "r", encoding="utf-8") as f:
-            data = yaml.safe_load(f)
+            raw = f.read()
     except OSError:
         return None, f"cannot read {path}", 3
+    try:
+        data = yaml.safe_load(raw)
     except Exception as e:  # noqa: BLE001 - report the parse error
         return None, f"cannot parse {path}: {e}", 3
-    if not isinstance(data, dict) or not isinstance(data.get("launch"), dict):
+    if not isinstance(data, dict):
+        return None, f"{path} must be a mapping", 3
+    if "launch" not in data:
         return None, "no launch: section in pakem.yaml", 2
+    if not isinstance(data["launch"], dict):
+        return None, "launch: must be a mapping", 3
+    try:
+        yaml.load(raw, Loader=_StrictLoader)
+    except _DuplicateKeyError as e:
+        return None, f"cannot parse {path}: {e}", 3
+    except Exception as e:  # noqa: BLE001 - report the parse error
+        return None, f"cannot parse {path}: {e}", 3
     launch = data["launch"]
     web_root = launch.get("web_root")
     if not isinstance(web_root, str) or not web_root.strip():
@@ -267,16 +526,24 @@ def check_og_image(web_root, pages_dir):
                 text = f.read()
         except OSError:
             continue
-        text = HTML_COMMENT_RE.sub("", text)
-        text = JS_BLOCK_COMMENT_RE.sub("", text)
+        if _is_js_file(path):
+            text = strip_comments(_strip_js_line_comments(text))
+        else:
+            text = strip_comments(text)
         if OG_META_RE.search(text):
             return True, ""
         # Next.js metadata can declare the image without a meta tag:
         # openGraph: { images: [...] } generates the og:image tag.
+        # Only an images key directly inside the openGraph object
+        # counts; an images key elsewhere (twitter.images, a comment)
+        # does not.
         span = metadata_span(text)
-        if span and "openGraph" in span and \
-                re.search(r"""\bimages\s*:""", span):
-            return True, ""
+        if span:
+            fields = _top_level_fields(span)
+            if "openGraph" in fields and fields["openGraph"][0] == "object":
+                inner = _top_level_fields(fields["openGraph"][1])
+                if "images" in inner:
+                    return True, ""
     return False, ('no opengraph-image file, no <meta property="og:image"> '
                    'tag, and no openGraph.images in any scanned page')
 
@@ -321,51 +588,46 @@ def metadata_span(text):
 
 
 def layout_values(path):
-    """(has_title, has_desc, title_value, desc_value) for a layout file.
+    """(has_title, has_desc, title, desc, title_blank, desc_blank)
+    for a layout file.
 
-    Values are literal strings only. A title stored as an object with a
-    literal `default`, or as a module-level `const title = '...'` declared
-    before the metadata object, counts as a value. A const declared after
-    the metadata cannot feed it (TDZ at runtime), so an unrelated const
-    title elsewhere in the file does not count. An identifier such as
-    SITE_DESCRIPTION has no literal value here, so it is reported as not
-    comparable, not as a duplicate.
+    Values are literal strings only, resolved from the metadata
+    object's direct properties: a string, a title object with a
+    literal `absolute` (then `default`), or a module-level
+    `const title = '...'` declared before the metadata and referenced
+    as `{ title }` or `title: title`. A const declared after the
+    metadata cannot feed it (TDZ at runtime), and an unrelated const
+    never counts. A blank literal (' ') is reported through
+    title_blank/desc_blank, so the caller fails it instead of skipping
+    the page as non-literal. An identifier with no literal value is
+    reported as not comparable (has_* True, value "", blank False),
+    not as a duplicate.
     """
     try:
         with open(path, "r", encoding="utf-8", errors="ignore") as f:
             text = f.read()
     except OSError:
-        return False, False, "", ""
+        return False, False, "", "", False, False
     span = metadata_span(text)
     if not span:
-        return False, False, "", ""
-    has_title = bool(TITLE_KEY_RE.search(span))
-    has_desc = bool(DESC_KEY_RE.search(span))
-    title = quoted_value(span, "title")
-    if not title:
-        default = re.search(r"""default\s*:\s*(['"])(.*?)\1""", span)
-        if default:
-            title = default.group(2)
-    if not title:
-        at = text.find("export const metadata")
-        if at == -1:
-            at = text.find("pageMetadata(")
-        head = text[:at] if at != -1 else ""
-        const = re.search(r"""const\s+title\s*=\s*(['"])(.*?)\1""", head)
-        if const:
-            title = const.group(2)
-    desc = quoted_value(span, "description")
-    return has_title, has_desc, title.strip(), desc.strip()
+        return False, False, "", "", False, False
+    fields = _top_level_fields(span)
+    title, title_blank = _resolve_field(fields, "title", text)
+    desc, desc_blank = _resolve_field(fields, "description", text)
+    return ("title" in fields, "description" in fields,
+            title, desc, title_blank, desc_blank)
 
 
 def const_value_before(text, key):
-    """Value of `const <key> = '...'` declared before the metadata.
+    """Raw value of `const <key> = '...'` declared before the metadata.
 
     A page that writes `const title = 'Home'` above
     `export const metadata = { title }` has the literal title 'Home',
     not the layout's title. Same rule as layout_values: a const
     declared after the metadata cannot feed it (TDZ at runtime), so
     only the head is searched. Returns "" when there is no such const.
+    The value is returned unstripped, so a blank const (' ') stays
+    distinguishable from a missing one; callers strip it.
     """
     at = text.find("export const metadata")
     if at == -1:
@@ -373,7 +635,7 @@ def const_value_before(text, key):
     head = text[:at] if at != -1 else ""
     m = re.search(r"""const\s+""" + re.escape(key) +
                   r"""\s*=\s*(['"])(.*?)\1""", head)
-    return m.group(2).strip() if m else ""
+    return m.group(2) if m else ""
 
 
 def check_meta(project_dir, web_root, pages_dir):
@@ -413,7 +675,7 @@ def check_meta(project_dir, web_root, pages_dir):
         except OSError:
             failures.append(f"{rel}: unreadable")
             continue
-        if "generateMetadata" in strip_comments(text):
+        if _has_generate_metadata(path, text):
             skipped.append(rel)
             continue
         if path.endswith(".html"):
@@ -429,24 +691,19 @@ def check_meta(project_dir, web_root, pages_dir):
                 descriptions.setdefault(desc.group(2).strip(), []).append(rel)
             continue
         span = metadata_span(text)
-        title = quoted_value(span, "title").strip() if span else ""
-        desc = quoted_value(span, "description").strip() if span else ""
-        if span and not title:
-            default = re.search(r"""default\s*:\s*(['"])(.*?)\1""", span)
-            title = default.group(2).strip() if default else \
-                const_value_before(text, "title")
-        if span and not desc:
-            desc = const_value_before(text, "description")
+        fields = _top_level_fields(span) if span else {}
+        title, title_blank = _resolve_field(fields, "title", text)
+        desc, desc_blank = _resolve_field(fields, "description", text)
         if title and desc:
             titles.setdefault(title, []).append(rel)
             descriptions.setdefault(desc, []).append(rel)
             continue
-        if span and (TITLE_KEY_RE.search(span) and not title or
-                     DESC_KEY_RE.search(span) and not desc):
+        if span and (("title" in fields and not title) or
+                     ("description" in fields and not desc)):
             blank = []
-            if TITLE_KEY_RE.search(span) and not title:
+            if "title" in fields and not title:
                 blank.append("title")
-            if DESC_KEY_RE.search(span) and not desc:
+            if "description" in fields and not desc:
                 blank.append("description")
             failures.append(f"{rel}: {' and '.join(blank)} is blank")
             continue
@@ -457,6 +714,8 @@ def check_meta(project_dir, web_root, pages_dir):
         # that field from layouts further up.
         inherited_title = ""
         inherited_desc = ""
+        inherited_title_blank = False
+        inherited_desc_blank = False
         title_seen = False
         desc_seen = False
         here = os.path.dirname(path)
@@ -465,14 +724,16 @@ def check_meta(project_dir, web_root, pages_dir):
                 candidate = os.path.join(here, layout)
                 if not os.path.isfile(candidate):
                     continue
-                has_title, has_desc, value_title, value_desc = \
-                    layout_values(candidate)
+                has_title, has_desc, value_title, value_desc, \
+                    blank_title, blank_desc = layout_values(candidate)
                 if has_title and not title_seen:
                     title_seen = True
                     inherited_title = value_title
+                    inherited_title_blank = blank_title
                 if has_desc and not desc_seen:
                     desc_seen = True
                     inherited_desc = value_desc
+                    inherited_desc_blank = blank_desc
                 break
             if title_seen and desc_seen:
                 break
@@ -486,18 +747,29 @@ def check_meta(project_dir, web_root, pages_dir):
         title = title or inherited_title
         desc = desc or inherited_desc
         missing = []
+        blank_inherited = []
         if title:
             titles.setdefault(title, []).append(rel)
         elif title_seen:
-            skipped.append(f"{rel} (inherited title not a literal)")
+            if inherited_title_blank:
+                blank_inherited.append("title")
+            else:
+                skipped.append(f"{rel} (inherited title not a literal)")
         else:
             missing.append("title")
         if desc:
             descriptions.setdefault(desc, []).append(rel)
         elif desc_seen:
-            skipped.append(f"{rel} (inherited description not a literal)")
+            if inherited_desc_blank:
+                blank_inherited.append("description")
+            else:
+                skipped.append(f"{rel} (inherited description not a literal)")
         else:
             missing.append("description")
+        if blank_inherited:
+            failures.append(
+                f"{rel}: {' and '.join(blank_inherited)} is blank "
+                "(inherited from a layout)")
         if missing:
             failures.append(
                 f"{rel}: no literal {' and '.join(missing)} in metadata")
@@ -553,17 +825,18 @@ def check_json_ld(web_root, pages_dir):
         for n, m in enumerate(JSONLD_RE.finditer(text), 1):
             body = m.group(1).strip()
             if not body:
-                skipped.append(f"{rel} (JSON-LD block {n} has no literal "
-                               "content, likely built by a JS expression)")
-                continue
-            if ("JSON.stringify" in body or "__html" in body or
-                    "${" in body or body.startswith("`")):
-                skipped.append(f"{rel} (JSON-LD block {n} is a JS "
-                               "expression, not literal JSON)")
+                failures.append(f"{rel}: JSON-LD block {n} is empty")
                 continue
             try:
                 parsed = json.loads(body)
             except json.JSONDecodeError as e:
+                if _is_js_file(path) and ("JSON.stringify" in body or
+                                          "__html" in body or
+                                          "${" in body or
+                                          body.startswith("`")):
+                    skipped.append(f"{rel} (JSON-LD block {n} is a JS "
+                                   "expression, not literal JSON)")
+                    continue
                 failures.append(f"{rel}: JSON-LD block {n} does not parse "
                                 f"as JSON: {e}")
                 continue
@@ -576,29 +849,63 @@ def check_json_ld(web_root, pages_dir):
     return True, "", skipped
 
 
-def _file_has_noindex(path):
-    """True when the file declares noindex in metadata or a robots meta.
+def _robots_verdict(path):
+    """'noindex' | 'index' | 'unverifiable' | 'none' for one file.
 
-    Next.js: robots: { index: false } or robots: "noindex" inside the
-    metadata object literal. Plain HTML, or a JSX meta tag: <meta
-    name="robots" content="...noindex..."> in either attribute order.
-    Comments are stripped first, so a commented-out tag does not count."""
+    The file's own declaration wins. A literal `robots` in the
+    metadata object is read from its direct property only: a string
+    containing noindex, or an object with a literal `index: false`,
+    is noindex; a string without it, or an object with a literal
+    `index: true`, is index. A robots value that is an identifier or
+    an expression cannot be resolved statically, so it is
+    unverifiable. An object without an `index` key says nothing. An
+    HTML robots meta tag decides the same way when the metadata says
+    nothing, and a noindex tag wins over an indexable metadata value:
+    search engines take the most restrictive directive. A nested
+    `openGraph: { index: false }` is not a robots directive and never
+    counts. Comments are stripped first, so a commented-out tag or
+    key does not count."""
     try:
         with open(path, "r", encoding="utf-8", errors="ignore") as f:
             text = f.read()
     except OSError:
-        return False
-    text = HTML_COMMENT_RE.sub("", text)
-    text = JS_BLOCK_COMMENT_RE.sub("", text)
+        return "none"
+    text = strip_comments(text)
+    meta_verdict = "none"
+    span = metadata_span(text)
+    if span:
+        fields = _top_level_fields(span)
+        if "robots" in fields:
+            kind, value = fields["robots"]
+            if kind == "string":
+                meta_verdict = ("noindex" if "noindex" in value.lower()
+                                else "index")
+            elif kind == "object":
+                inner = _top_level_fields(value)
+                if "index" in inner:
+                    index_kind, index_value = inner["index"]
+                    if index_kind == "identifier" and index_value == "false":
+                        meta_verdict = "noindex"
+                    elif index_kind == "identifier" and index_value == "true":
+                        meta_verdict = "index"
+                    else:
+                        meta_verdict = "unverifiable"
+            else:
+                meta_verdict = "unverifiable"
+    tag_verdict = "none"
     for rx in (HTML_NOINDEX_RE, HTML_NOINDEX_RE2):
         m = rx.search(text)
-        if m and "noindex" in m.group(2).lower():
-            return True
-    span = metadata_span(text)
-    if not span:
-        return False
-    return bool(ROBOTS_INDEX_FALSE_RE.search(span) or
-                ROBOTS_NOINDEX_RE.search(span))
+        if m:
+            tag_verdict = ("noindex" if "noindex" in m.group(2).lower()
+                           else "index")
+            break
+    if "noindex" in (meta_verdict, tag_verdict):
+        return "noindex"
+    if "index" in (meta_verdict, tag_verdict):
+        return "index"
+    if "unverifiable" in (meta_verdict, tag_verdict):
+        return "unverifiable"
+    return "none"
 
 
 def check_noindex(project_dir, web_root, pages_dir, routes):
@@ -606,11 +913,17 @@ def check_noindex(project_dir, web_root, pages_dir, routes):
 
     Each route in programmatic_routes must carry a noindex signal in
     its own page/layout files or in a layout further up the chain, the
-    same nesting Next.js itself applies. A route whose page builds its
-    metadata with generateMetadata cannot be verified statically and is
-    listed as skipped. Routes are never inferred: an undeclared dynamic
-    route is not failed, because a curated listing may be indexed on
-    purpose (GenCV job pages, the C2 exception)."""
+    same nesting Next.js itself applies. Noindex resolves
+    page-over-layout: the page's own literal robots wins over a
+    layout's, so a page that declares `index: true` fails even when a
+    layout says noindex, and a page whose robots cannot be resolved
+    statically fails instead of passing on the layout's word. A layout
+    noindex still applies when the page itself declares no robots. A
+    route whose page builds its metadata with generateMetadata cannot
+    be verified statically and is listed as skipped. Routes are never
+    inferred: an undeclared dynamic route is not failed, because a
+    curated listing may be indexed on purpose (GenCV job pages, the C2
+    exception)."""
     failures = []
     skipped = []
     roots = [d for d in (pages_dir, web_root) if d]
@@ -652,6 +965,7 @@ def check_noindex(project_dir, web_root, pages_dir, routes):
                             "layout file to check")
             continue
         dynamic = False
+        decided = False
         for path in files:
             try:
                 with open(path, "r", encoding="utf-8",
@@ -659,17 +973,36 @@ def check_noindex(project_dir, web_root, pages_dir, routes):
                     text = f.read()
             except OSError:
                 continue
-            if "generateMetadata" in strip_comments(text):
+            if _has_generate_metadata(path, text):
                 dynamic = True
-            if _file_has_noindex(path):
+            verdict = _robots_verdict(path)
+            if verdict == "noindex":
+                decided = True
                 break
-        else:
-            if dynamic:
-                skipped.append(f"{rel} (generateMetadata, noindex verified "
-                               "in the live smoke test)")
-                continue
-            failures.append(f"programmatic route {route!r} has no noindex "
-                            "signal in its page or layout metadata")
+            if verdict == "index":
+                failures.append(
+                    f"programmatic route {route!r} is indexable: "
+                    f"{os.path.relpath(path, project_dir)} declares robots "
+                    "that allow indexing, overriding the noindex default")
+                decided = True
+                break
+            if verdict == "unverifiable":
+                failures.append(
+                    f"programmatic route {route!r} has robots metadata "
+                    "that cannot be resolved statically in "
+                    f"{os.path.relpath(path, project_dir)}; noindex is "
+                    "unverified until human review")
+                decided = True
+                break
+            # "none": this file declares no robots, keep walking up.
+        if decided:
+            continue
+        if dynamic:
+            skipped.append(f"{rel} (generateMetadata, noindex verified "
+                           "in the live smoke test)")
+            continue
+        failures.append(f"programmatic route {route!r} has no noindex "
+                        "signal in its page or layout metadata")
     if failures:
         return False, "; ".join(failures), skipped
     return True, "", skipped

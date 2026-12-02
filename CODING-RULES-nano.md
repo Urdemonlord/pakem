@@ -9,7 +9,7 @@ A 15-line version of `CODING-RULES.md` v2.1.0. Where it conflicts with the full 
 7. Clean Code and KISS: the smallest correct change, do not `unwrap()` on user input.
 8. Honest data: do not present mockup as real data, do not state status from an old summary.
 9. Evidence: CLAIM, VERDICT, EVIDENCE (exact commands), UNVERIFIED, a claim is downgraded when its evidence is weaker.
-10. DoD: tests green and able to go red, tests/linter/formatter/build green, live verification, Ponytail review (`net: -N lines possible` or `Lean already. Ship.`). Launch (public web): robots, sitemap, favicon, 404, unique meta, og:image, valid JSON-LD, programmatic pages default noindex until human review, Core Web Vitals manual (LCP 2.5 s, INP 200 ms, CLS 0.1).
+10. DoD: tests green and able to go red, tests/linter/formatter/build green, live verification, Ponytail review (`net: -N lines possible` or `Lean already. Ship.`). Launch (public web): robots, sitemap, favicon, 404, unique meta, og:image, valid JSON-LD, programmatic pages default noindex until human review (a reviewed route leaves the list; curated job-board routes never listed), Core Web Vitals manual (LCP 2.5 s, INP 200 ms, CLS 0.1; no field data yet: record it, re-measure within 28 days).
 11. One PR, one workflow, merge only on Arya's order.
 12. Adaptation: adaptive in application, conservative in rule changes, Core is never changed automatically.
 13. Exceptions: only Arya approves one, recorded in the project supplement and CHANGELOG, a validity period is mandatory.

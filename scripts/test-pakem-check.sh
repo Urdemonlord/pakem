@@ -29,6 +29,19 @@ check() { # name, expected_exit, expected_marker
     FAIL=$((FAIL + 1))
   fi
 }
+check_absent() { # name, expected_exit, present_marker, absent_marker
+  local name="$1" want="$2" present="$3" absent="$4"
+  local out rc
+  out="$("$CHECK" "$FIX/$name" 2>&1)"; rc=$?
+  if [ "$rc" -eq "$want" ] && printf '%s' "$out" | grep -qF "$present" && ! printf '%s' "$out" | grep -qF "$absent"; then
+    echo "PASS $name (exit $rc, no '$absent')"
+    PASS=$((PASS + 1))
+  else
+    echo "FAIL $name: want exit $want + '$present' without '$absent', got exit $rc"
+    printf '%s\n' "$out"
+    FAIL=$((FAIL + 1))
+  fi
+}
 check pass 0 "5 passed, 0 failed"
 check pass-justification 0 "5 passed, 0 failed"
 check pass-negated-good-enough 0 "5 passed, 0 failed"
@@ -77,6 +90,24 @@ check launch-pass-jsonld-js 0 "launch-web: json-ld: skipped"
 check launch-fail-jsonld 1 "launch-web: json-ld FAIL"
 check launch-fail-jsonld-nocontext 1 "launch-web: json-ld FAIL"
 check launch-fail-noindex 1 "launch-web: noindex FAIL"
+# Round 4 (CodeRabbit triage on PR #2, 2 Dec 2026): a duplicate launch key
+# and a non-mapping launch section fail instead of skipping; og:image
+# needs property= (a name-only tag, or a // comment mentioning it, does
+# not count); a // comment mentioning generateMetadata does not mark a
+# page dynamic; an empty JSON-LD block fails; JSON string values that
+# contain JSON.stringify or ${} are validated, not skipped; noindex
+# resolves page-over-layout, and unresolvable robots fail closed.
+check launch-fail-launch-duplicate-key 1 "FAIL [launch-web]"
+check launch-fail-launch-false 1 "FAIL [launch-web]"
+check launch-fail-og-name-only 1 "FAIL [launch-web]"
+check launch-fail-og-line-comment 1 "FAIL [launch-web]"
+check launch-fail-meta-generateMetadata-line-comment 1 "duplicate title 'Home'"
+check launch-fail-jsonld-empty 1 "launch-web: json-ld FAIL"
+check launch-fail-noindex-opengraph-index 1 "launch-web: noindex FAIL"
+check launch-fail-noindex-page-overrides-layout 1 "launch-web: noindex FAIL"
+check launch-fail-noindex-unresolvable 1 "launch-web: noindex FAIL"
+check launch-pass-noindex-layout-applies 0 "launch-web: 8 passed, 0 failed"
+check_absent launch-pass-jsonld-string 0 "launch-web: 8 passed, 0 failed" "launch-web: json-ld: skipped"
 # Round 4 (cron follow-up): a generateMetadata mention inside a comment
 # does not mark a page dynamic. The noindex fixture has no noindex signal
 # and must FAIL, the meta fixture has a literal duplicate title and must
