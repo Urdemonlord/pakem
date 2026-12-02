@@ -319,7 +319,7 @@ This is the single source for security rules. Older notes scattered in `AGENTS.m
 
 The bullets above cover secrets. The rules below cover the application itself. Each rule names its OWASP reference; correct and incorrect examples are in `examples/10-security.md`. A rule marked conditional applies only when its condition holds.
 
-- **A1 Validate input at the trust boundary [Core].** Reject what does not match an allowlist; never trust the shape of data from the client. Reference: OWASP Top 10 2021, A03 Injection; ASVS 5.1.
+- **A1 Validate input at the trust boundary [Core].** Reject what does not match an allowlist; never trust the shape of data from the client. Reference: OWASP Top 10 2021, A03 Injection; ASVS 5.0.0 V1, V2.
 - **A2 Parameterized queries always; encode output for its context [Core].** No SQL built from string concatenation. HTML output is encoded for its context, and Markdown or other user content rendered as HTML is sanitized first. "Sanitize the input and trust the output" is not a defense. Reference: OWASP Top 10 2021, A03 Injection.
 - **A3 Authorize on the server, on every request [Core].** Deny by default, check ownership of the resource before read or write, check roles on the server, never in the UI alone. Reference: OWASP Top 10 2021, A01 Broken Access Control.
 - **A4 Local passwords are Argon2id only [Conditional: applies when the product stores local passwords].** Argon2id minimum 19 MiB memory, 2 passes, 1 lane. No fast hash, no plaintext, no unsalted hash. Reference: OWASP Top 10 2021, A02 Cryptographic Failures; OWASP Authentication Cheat Sheet.
