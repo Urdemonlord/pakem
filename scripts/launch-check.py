@@ -1064,7 +1064,7 @@ def check_live(live_url, favicon_name):
                        ("/sitemap.xml", 200),
                        ("/" + (favicon_name or "favicon.ico"), 200)):
         url = live_url + path
-        req = urllib.request.Request(url, headers={"User-Agent": "pakem-check/2.1.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "pakem-check/2.2.0"})
         try:
             with urllib.request.urlopen(req, timeout=10) as resp:
                 got = resp.status

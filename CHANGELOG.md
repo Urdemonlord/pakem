@@ -4,6 +4,15 @@ Every meaningful change to the Pakem rules is recorded here. The format follows 
 
 ## Unreleased
 
+## v2.2.0, 3 Dec 2026
+
+MINOR: new compatible addition, no rule changes. Agent-friendly install so a project can adopt Pakem with one command, plus agent pointers. The v2.1.0 tag predates these files, so the installer download links in the README only resolve from this release.
+
+- `scripts/install.sh`: one-command install from a local checkout or the release tarball. Copies the checker, writes a version-pinned `pakem.yaml`, never guesses project commands, refuses to overwrite an existing `pakem.yaml` without `--force`, optional `--ci` and `--pr-template` flags, runs the checker at the end and reports its exit code as is.
+- `scripts/test-install.sh`: end-to-end installer tests, 38 passed, 0 failed.
+- `SKILL.md`: agent skill (install, checker, PR template, Engineering Evidence format). `llms.txt`: one line per key file. `AGENTS.md`: notes for agents working in this repo or adopting Pakem elsewhere.
+- `README.md`: humanized rewrite, install-first section, manual steps kept as fallback. No other facts changed.
+
 ## v2.1.0, 2 Dec 2026
 
 MINOR: new compatible rules, no Core rule removed or reversed. From the three-reel strategy (reel 1 security, reel 2 group C, reel 3 launch checklist), decided by Arya 2 Dec 2026 ("gas strategi tiga reel" and the Q4/Q6/Q7/Q9 decisions ~12:57 WIB).
