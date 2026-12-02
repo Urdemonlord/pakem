@@ -483,6 +483,38 @@ def _normalize_heading(text):
     return re.sub(r"[^a-z0-9]+", "", text.lower())
 
 
+def _extract_headings(text):
+    """Return the normalized text of the real Markdown headings in
+    text: ATX headings (# ...) and Setext headings (a text line
+    followed by === or ---), outside fenced code blocks. A heading-like
+    line inside a fenced example is literal text, not a heading."""
+    headings = []
+    lines = text.splitlines()
+    in_fence = False
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        stripped = line.strip()
+        if stripped.startswith("```") or stripped.startswith("~~~"):
+            in_fence = not in_fence
+            i += 1
+            continue
+        if in_fence:
+            i += 1
+            continue
+        if stripped.startswith("#"):
+            headings.append(_normalize_heading(stripped.lstrip("#").strip()))
+            i += 1
+            continue
+        if (stripped and i + 1 < len(lines)
+                and re.fullmatch(r"[=-]+", lines[i + 1].strip())):
+            headings.append(_normalize_heading(stripped))
+            i += 2
+            continue
+        i += 1
+    return headings
+
+
 def check_readiness(project_dir, readiness_doc):
     """Return (ok, detail). The file must exist and name all five
     operational areas as markdown headings, one per area. Only the
@@ -491,15 +523,20 @@ def check_readiness(project_dir, readiness_doc):
     evidence in the launch PR (checklist H10-H14)."""
     path = resolve(project_dir, readiness_doc)
     try:
-        with open(path, "r", encoding="utf-8") as f:
+        with open(path, "r", encoding="utf-8", errors="ignore") as f:
             text = f.read()
     except OSError:
         return False, f"readiness_doc {readiness_doc} not found"
-    headings = [_normalize_heading(line.strip())
-                for line in text.splitlines()
-                if line.strip().startswith("#")]
-    missing = [name for name, keyword in READINESS_AREAS
-               if not any(keyword in heading for heading in headings)]
+    headings = _extract_headings(text)
+    used = set()
+    missing = []
+    for name, keyword in READINESS_AREAS:
+        match = next((i for i, heading in enumerate(headings)
+                      if i not in used and keyword in heading), None)
+        if match is None:
+            missing.append(name)
+        else:
+            used.add(match)
     if missing:
         return False, ("readiness_doc " + readiness_doc +
                        " has no section for: " + ", ".join(missing))

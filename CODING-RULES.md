@@ -145,7 +145,7 @@ Correct and incorrect examples: `examples/03-clean-code.md`.
 - Comments explain why, not what. When code needs a long comment to explain what, split the code.
 - A comment must never justify a shortcut. If a trade-off exists, fix the code, or write a test that fails when the trade-off is violated. A comment is not a substitute for a fix, because comments are not enforceable. `pakem-check` enforces this with a built-in scan (`no-justification-comments` in `scripts/pakem-check.sh`) over comment text in tracked source files; a flagged comment must be removed or replaced by a test, not reworded to dodge the scan.
 - Tests are the second documentation. A test name states the behavior.
-- Per-language style detail defaults to the Google style guide for that language (https://google.github.io/styleguide/), recorded in the project's adapter choice: Rust, TypeScript, and Python adapters name their guide. The project's formatter enforces it as a CI gate. Pakem does not copy the guide's content; where the guide conflicts with a Pakem rule, the Pakem rule wins.
+- Per-language style detail defaults to the Google style guide for that language (https://google.github.io/styleguide/), recorded in the project's adapter choice: Rust, TypeScript, and Python adapters name their guide. Where the adapter names a formatter, it runs as a CI gate; it must be configured to match the guide, or the guide is not enforced. Pakem does not copy the guide's content; where the guide conflicts with a Pakem rule, the Pakem rule wins.
 
 ## 4. KISS (lives inside Ponytail) [Core]
 

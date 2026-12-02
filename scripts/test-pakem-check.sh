@@ -130,9 +130,12 @@ check launch-pass-gsc 0 "6 passed, 0 failed"
 # operational areas (H10-H14). A missing area, a missing file, or an empty
 # value fails.
 check launch-pass-readiness 0 "launch-web: 8 passed, 0 failed"
+check launch-pass-readiness-setext 0 "launch-web: 8 passed, 0 failed"
 check launch-fail-readiness 1 "launch-web: readiness FAIL"
 check launch-fail-readiness-missing 1 "launch-web: readiness FAIL"
-check launch-fail-readiness-empty 1 "FAIL [launch-web]"
+check launch-fail-readiness-combined 1 "launch-web: readiness FAIL"
+check launch-fail-readiness-fenced 1 "launch-web: readiness FAIL"
+check launch-fail-readiness-empty 1 "launch-web: FAIL: launch.readiness_doc must be a non-empty path string"
 check fail-justification 1 "FAIL [no-justification-comments]"
 check fail-good-enough 1 "FAIL [no-justification-comments]"
 check fail-string-then-comment 1 "FAIL [no-justification-comments]"

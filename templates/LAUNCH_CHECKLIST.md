@@ -26,7 +26,7 @@ launch:
 | M6 | An `og:image` exists for link previews | `launch-web` output |
 | M7 | Any JSON-LD on a page parses and carries `@context` and `@type` (rule C1) | `launch-web` output; a page with no JSON-LD passes vacuously, a block built by a JS expression is listed as skipped and verified in the live smoke test |
 | M8 | Every route declared in `programmatic_routes:` carries a `noindex` signal until human review (rule C2) | `launch-web` output; a route using `generateMetadata` is listed as skipped and verified in the live smoke test |
-| M9 | A readiness document is declared (`readiness_doc:`) and names all five operational areas: capacity, failover, monitoring, rollout, rollback | `launch-web` output; the check verifies the five sections exist as headings, not that their contents are true |
+| M9 | When `readiness_doc:` is declared, the document names all five operational areas: capacity, failover, monitoring, rollout, rollback | `launch-web` output; enforced only when the key is declared, omitting it skips the check; the check verifies the five sections exist as headings, not that their contents are true |
 
 Notes: a Next.js generator file (`robots.ts`, `sitemap.ts`) counts where a static file would, because that is what the framework serves. A page with `generateMetadata` is listed as skipped by the checker, not failed, and its title and description are verified in the live smoke test instead. `robots.txt` controls crawling, not indexing; a page must stay out of the index with `noindex`, not with `robots.txt`. Curated job-board pages are the exception to C2: GenCV job pages stay indexed, because indexing them is the product, not user-published pages (Google user-generated spam guidance, 26 Oct 2026).
 

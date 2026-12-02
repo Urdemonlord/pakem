@@ -19,6 +19,11 @@
 
 set -u
 
+# A PAKEM_VERSION exported by the caller would change the version the
+# installer pins and break the version assertion below. The test must
+# not depend on the caller's environment.
+unset PAKEM_VERSION
+
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 INSTALL="$ROOT/scripts/install.sh"
 SOURCE_DIR="${PAKEM_SOURCE_DIR:-$ROOT}"
