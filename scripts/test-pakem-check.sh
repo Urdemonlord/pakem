@@ -125,6 +125,17 @@ check launch-fail-meta-generateMetadata-comment 1 "duplicate title 'Home'"
 check launch-fail-meta-metadata2 1 "no literal title and description in metadata"
 check launch-pass-metadata2 0 "6 passed, 0 failed"
 check launch-pass-gsc 0 "6 passed, 0 failed"
+# Round 5 (v2.3.0, 3 Dec 2026): readiness_doc declares a launch readiness
+# document; the launch-web check verifies it exists and names all five
+# operational areas (H10-H14). A missing area, a missing file, or an empty
+# value fails.
+check launch-pass-readiness 0 "launch-web: 8 passed, 0 failed"
+check launch-pass-readiness-setext 0 "launch-web: 8 passed, 0 failed"
+check launch-fail-readiness 1 "launch-web: readiness FAIL"
+check launch-fail-readiness-missing 1 "launch-web: readiness FAIL"
+check launch-fail-readiness-combined 1 "launch-web: readiness FAIL"
+check launch-fail-readiness-fenced 1 "launch-web: readiness FAIL"
+check launch-fail-readiness-empty 1 "launch-web: FAIL: launch.readiness_doc must be a non-empty path string"
 check fail-justification 1 "FAIL [no-justification-comments]"
 check fail-good-enough 1 "FAIL [no-justification-comments]"
 check fail-string-then-comment 1 "FAIL [no-justification-comments]"

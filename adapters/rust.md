@@ -3,6 +3,7 @@
 Pakem rules applied to Rust. This file only holds Pakem-specific commands and examples. For the language itself, use the official Rust documentation, do not copy it here.
 
 - Pakem version: v1.2 (draft)
+- Style guide (default, v2.3.0): Google Rust Style Guide, https://google.github.io/styleguide/rustguide.html. The project's formatter enforces it as a CI gate when configured to match the guide; the guide itself is not copied here.
 - Verified against: Herd, `workspace/universal-herd/PROJECT-SUPPLEMENT.md` section 5. The commands below are the same commands Herd PRs use.
 
 ## Commands

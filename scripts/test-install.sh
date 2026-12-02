@@ -19,6 +19,11 @@
 
 set -u
 
+# A PAKEM_VERSION exported by the caller would change the version the
+# installer pins and break the version assertion below. The test must
+# not depend on the caller's environment.
+unset PAKEM_VERSION
+
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 INSTALL="$ROOT/scripts/install.sh"
 SOURCE_DIR="${PAKEM_SOURCE_DIR:-$ROOT}"
@@ -79,8 +84,8 @@ expect_ok "launch checker landed" \
   test -f "$T/target1/scripts/launch-check.py"
 expect_ok "pakem.yaml landed" \
   test -f "$T/target1/pakem.yaml"
-expect_ok "pakem.yaml pinned to 2.2.0" \
-  grep -q 'version: "2.2.0"' "$T/target1/pakem.yaml"
+expect_ok "pakem.yaml pinned to 2.3.0" \
+  grep -q 'version: "2.3.0"' "$T/target1/pakem.yaml"
 expect_ok "pakem.yaml has no active checks yet" \
   bash -c '! grep -q "^checks:" "$0"' "$T/target1/pakem.yaml"
 expect_missing "no CI workflow without --ci" \
@@ -137,19 +142,19 @@ else
   not_ok "reinstall without --force overwrote the workflow"
 fi
 
-# Tarball mode from a local tarball, GitHub layout (top dir pakem-2.2.0/).
-mkdir -p "$T/tar-src/pakem-2.2.0"
-cp -r "$SOURCE_DIR/scripts" "$T/tar-src/pakem-2.2.0/scripts"
-cp -r "$SOURCE_DIR/templates" "$T/tar-src/pakem-2.2.0/templates"
-tar -czf "$T/pakem-2.2.0.tar.gz" -C "$T/tar-src" "pakem-2.2.0"
+# Tarball mode from a local tarball, GitHub layout (top dir pakem-2.3.0/).
+mkdir -p "$T/tar-src/pakem-2.3.0"
+cp -r "$SOURCE_DIR/scripts" "$T/tar-src/pakem-2.3.0/scripts"
+cp -r "$SOURCE_DIR/templates" "$T/tar-src/pakem-2.3.0/templates"
+tar -czf "$T/pakem-2.3.0.tar.gz" -C "$T/tar-src" "pakem-2.3.0"
 expect_exit 0 "install from a local tarball path" \
-  env PAKEM_TARBALL_URL="$T/pakem-2.2.0.tar.gz" bash "$INSTALL" "$T/target3"
+  env PAKEM_TARBALL_URL="$T/pakem-2.3.0.tar.gz" bash "$INSTALL" "$T/target3"
 expect_ok "checker landed from tarball" \
   test -x "$T/target3/scripts/pakem-check.sh"
 expect_exit 2 "checker exit 2 on the tarball target" \
   bash "$T/target3/scripts/pakem-check.sh" "$T/target3"
 expect_exit 0 "install from a file:// tarball URL" \
-  env PAKEM_TARBALL_URL="file://$T/pakem-2.2.0.tar.gz" bash "$INSTALL" "$T/target4"
+  env PAKEM_TARBALL_URL="file://$T/pakem-2.3.0.tar.gz" bash "$INSTALL" "$T/target4"
 expect_exit 2 "checker exit 2 on the file:// target" \
   bash "$T/target4/scripts/pakem-check.sh" "$T/target4"
 

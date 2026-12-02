@@ -4,6 +4,14 @@ Every meaningful change to the Pakem rules is recorded here. The format follows 
 
 ## Unreleased
 
+## v2.3.0, 3 Dec 2026
+
+MINOR: three compatible additions borrowed from Google's published engineering practices, no Core rule removed or reversed. Decided by Arya 3 Dec 2026 ("oke pinjam").
+
+- Language adapters default to the Google style guide for the language (https://google.github.io/styleguide/): Rust, TypeScript, and Python adapters name their guide, the project formatter enforces it as a CI gate. Pakem does not copy the guide content; where it conflicts with a Pakem rule, the Pakem rule wins.
+- Mutation proof refined after Google's mutation pattern (Petrovic and Ivankovic, ICSE-SEIP 2018; Petrovic et al., 2021): only the code changed in the PR is mutated, lines with no behavior (blank lines, comments, imports, pure type declarations, generated code) are not targets, and the gate is actionable, not a kill rate. The manual `injected -> RED` proof is still required for risky changes; what changes is scope and judgment, not the gate.
+- Launch DoD gains five operational-readiness areas from the Google SRE Launch Coordination Checklist (circa 2005): capacity estimates, failover behavior, end-to-end monitoring, staged rollout, and rollback plan (checklist H10-H14). New optional `readiness_doc:` key in the `launch:` section; the `launch-web` check verifies the document exists and names all five areas, it does not verify the contents are true. Seven fixtures; `scripts/test-pakem-check.sh` now runs 68 checks, 68 passed.
+
 ## v2.2.0, 3 Dec 2026
 
 MINOR: new compatible addition, no rule changes. Agent-friendly install so a project can adopt Pakem with one command, plus agent pointers. The v2.1.0 tag predates these files, so the installer download links in the README only resolve from this release.

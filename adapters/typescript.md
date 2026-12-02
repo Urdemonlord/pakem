@@ -3,6 +3,7 @@
 Pakem rules applied to TypeScript. This file only holds Pakem-specific commands and examples. For the language itself, use the official TypeScript documentation, do not copy it here.
 
 - Pakem version: v1.2 (draft)
+- Style guide (default, v2.3.0): Google TypeScript Style Guide, https://google.github.io/styleguide/tsguide.html. The project's formatter enforces it as a CI gate when configured to match the guide; the guide itself is not copied here.
 - Verified against: Herd desktop UI (`npm run build`, `npm run check`), the same commands Herd PRs use for UI changes. Package manager: npm, or Bun where the project already uses it. The project declares its own commands in `pakem.yaml`.
 
 ## Commands

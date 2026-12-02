@@ -9,6 +9,11 @@
 #     web_root: apps/web/public   # dir served at / (static files)
 #     pages_dir: apps/web/app     # Next.js app dir, or a dir of .html pages
 #     live_url: https://example.com  # optional; enables HTTP status checks
+#     readiness_doc: docs/launch-readiness.md  # optional; enables the
+#                           # readiness check: the file must exist and
+#                           # name all five operational areas (capacity,
+#                           # failover, monitoring, rollout, rollback) as
+#                           # markdown headings, one per area (H10-H14).
 #     programmatic_routes:  # optional; routes generated at scale or
 #       - "resep/[slug]"    # published by users, each must carry noindex
 #                           # until a human review approves it (rule C2).
@@ -20,6 +25,11 @@
 # Checks: robots, sitemap, favicon, not-found page, og:image,
 # title/description presence plus uniqueness per page, JSON-LD validity
 # (rule C1), and noindex on declared programmatic routes (rule C2).
+# When a readiness_doc is declared, the check also verifies the
+# document exists and names all five operational areas (H10-H14).
+# The readiness check verifies the sections exist, not that their
+# contents are true; the truth of each section is proven by its written
+# evidence in the launch PR.
 # per field like Next.js does: a page's own literal wins, otherwise the
 # nearest layout up the chain that declares the field, and those
 # effective values count toward uniqueness. og:image counts from a real
@@ -440,6 +450,10 @@ def load_launch(project_dir):
     if live_url is not None and (not isinstance(live_url, str) or
                                  not live_url.strip()):
         return None, "launch.live_url must be a non-empty URL string", 3
+    readiness_doc = launch.get("readiness_doc")
+    if readiness_doc is not None and (not isinstance(readiness_doc, str) or
+                                      not readiness_doc.strip()):
+        return None, "launch.readiness_doc must be a non-empty path string", 3
     routes = launch.get("programmatic_routes")
     if routes is None:
         routes = []
@@ -452,7 +466,81 @@ def load_launch(project_dir):
     return {"web_root": web_root.strip(),
             "pages_dir": pages_dir.strip() if pages_dir else None,
             "live_url": live_url.strip().rstrip("/") if live_url else None,
+            "readiness_doc": readiness_doc.strip() if readiness_doc else None,
             "programmatic_routes": [r.strip().strip("/") for r in routes]}, "", 0
+
+
+READINESS_AREAS = (
+    ("capacity", "capacity"),
+    ("failover", "failover"),
+    ("monitoring", "monitoring"),
+    ("rollout", "rollout"),
+    ("rollback", "rollback"),
+)
+
+
+def _normalize_heading(text):
+    return re.sub(r"[^a-z0-9]+", "", text.lower())
+
+
+def _extract_headings(text):
+    """Return the normalized text of the real Markdown headings in
+    text: ATX headings (# ...) and Setext headings (a text line
+    followed by === or ---), outside fenced code blocks. A heading-like
+    line inside a fenced example is literal text, not a heading."""
+    headings = []
+    lines = text.splitlines()
+    in_fence = False
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        stripped = line.strip()
+        if stripped.startswith("```") or stripped.startswith("~~~"):
+            in_fence = not in_fence
+            i += 1
+            continue
+        if in_fence:
+            i += 1
+            continue
+        if stripped.startswith("#"):
+            headings.append(_normalize_heading(stripped.lstrip("#").strip()))
+            i += 1
+            continue
+        if (stripped and i + 1 < len(lines)
+                and re.fullmatch(r"[=-]+", lines[i + 1].strip())):
+            headings.append(_normalize_heading(stripped))
+            i += 2
+            continue
+        i += 1
+    return headings
+
+
+def check_readiness(project_dir, readiness_doc):
+    """Return (ok, detail). The file must exist and name all five
+    operational areas as markdown headings, one per area. Only the
+    presence of the sections is checked, never the truth of their
+    contents: the numbers and the plans are proven by the written
+    evidence in the launch PR (checklist H10-H14)."""
+    path = resolve(project_dir, readiness_doc)
+    try:
+        with open(path, "r", encoding="utf-8", errors="ignore") as f:
+            text = f.read()
+    except OSError:
+        return False, f"readiness_doc {readiness_doc} not found"
+    headings = _extract_headings(text)
+    used = set()
+    missing = []
+    for name, keyword in READINESS_AREAS:
+        match = next((i for i, heading in enumerate(headings)
+                      if i not in used and keyword in heading), None)
+        if match is None:
+            missing.append(name)
+        else:
+            used.add(match)
+    if missing:
+        return False, ("readiness_doc " + readiness_doc +
+                       " has no section for: " + ", ".join(missing))
+    return True, ""
 
 
 def resolve(project_dir, value):
@@ -1064,7 +1152,7 @@ def check_live(live_url, favicon_name):
                        ("/sitemap.xml", 200),
                        ("/" + (favicon_name or "favicon.ico"), 200)):
         url = live_url + path
-        req = urllib.request.Request(url, headers={"User-Agent": "pakem-check/2.2.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "pakem-check/2.3.0"})
         try:
             with urllib.request.urlopen(req, timeout=10) as resp:
                 got = resp.status
@@ -1112,6 +1200,13 @@ def main(argv):
         noindex_skipped = []
         print("launch-web: noindex: skipped (no programmatic_routes in "
               "pakem.yaml; undeclared routes are never failed)")
+    if config["readiness_doc"]:
+        checks.append(("readiness", check_readiness(
+            project_dir, config["readiness_doc"])))
+    else:
+        print("launch-web: readiness: skipped (no readiness_doc in "
+              "pakem.yaml; the five operational areas are manual "
+              "checklist items H10-H14)")
     if config["live_url"]:
         checks.append(("live", check_live(config["live_url"], favicon_name)))
     else:
