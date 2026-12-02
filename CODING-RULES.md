@@ -1,6 +1,6 @@
 # Global Coding Rules (Pakem)
 
-Version: v2.1.0 (2 Dec 2026). Date: 2 Dec 2026. Status: applies GLOBALLY to all projects, repos, and coding work going forward.
+Version: v2.2.0 (3 Dec 2026). Date: 3 Dec 2026. Status: applies GLOBALLY to all projects, repos, and coding work going forward.
 Origin: the Universal Herd coding rules (`workspace/universal-herd/CODING-RULES.md`, 28 Nov 2026), generalized on Arya's order, 28 Nov 2026 12:28 WIB.
 Note: the Indonesian original of v1.1.0 is archived at `archive/pakem-v1.1.0-id/CODING-RULES.md`. This English version is the source of truth.
 This document is the rulebook, not advice. Where it conflicts with old habits, it wins. Where a project-specific rule conflicts with it, it wins, unless Arya explicitly approves the exception.
