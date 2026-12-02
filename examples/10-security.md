@@ -22,4 +22,4 @@ Paws, stored XSS through Markdown (finding 013): note bodies and task descriptio
 
 "Sanitasi input" as a general strategy is fragile, and OWASP does not teach it. Validation rejects what does not match an allowlist at the boundary (A1). SQL injection is stopped by parameterized queries (A2), not by stripping characters from input. XSS is stopped by encoding or sanitizing the rendered output for its context (A2), not by cleaning the input once and assuming every later use is safe. A value that is safe in one context (a database row) is not automatically safe in another (an HTML page).
 
-Source: OWASP Top 10 2021 (A01, A02, A03, A05); OWASP Authentication Cheat Sheet and Session Management Cheat Sheet; OWASP File Upload Cheat Sheet; CWE-434; findings 012 and 013 in `memory/incidents/`.
+Source: OWASP Top 10 2021 (A01, A02, A03, A05); OWASP Authentication Cheat Sheet and Session Management Cheat Sheet; OWASP File Upload Cheat Sheet; CWE-434; findings 012 and 013 in `memory/incidents/`; OWASP ASVS 5.0.0 (V1, V2, V3, V5, V6, V7, V8, V11, V13, V16).

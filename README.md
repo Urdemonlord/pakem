@@ -6,7 +6,7 @@ Global coding rules. A rulebook, not advice. When it clashes with an old habit, 
 
 Pakem is the engineering standard for every project, repo, and coding task. One set of rules, enforced the same way everywhere. It learns from real failures, not opinions. Its soul is Ponytail, a senior dev who is lazy in the efficient sense: the best code is the code never written.
 
-Version 2.3.0. English is the source of truth. License: MIT.
+Version 2.3.1. English is the source of truth. License: MIT.
 
 ## The soul: Ponytail
 
@@ -74,11 +74,11 @@ bash scripts/install.sh --ci --pr-template .
 Or without a checkout. Download the installer first, read it, then run it:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Urdemonlord/pakem/v2.3.0/scripts/install.sh -o /tmp/pakem-install.sh
+curl -fsSL https://raw.githubusercontent.com/Urdemonlord/pakem/v2.3.1/scripts/install.sh -o /tmp/pakem-install.sh
 bash /tmp/pakem-install.sh --ci --pr-template .
 ```
 
-What that copies into your project: `scripts/pakem-check.sh` and `scripts/launch-check.py` (the checker), a `pakem.yaml` pinned to version 2.3.0, and with `--ci` the CI workflow at `.github/workflows/pakem-check.yml`, with `--pr-template` the PR template at `.github/PULL_REQUEST_TEMPLATE.md`. It never overwrites an existing `pakem.yaml` without `--force`.
+What that copies into your project: `scripts/pakem-check.sh` and `scripts/launch-check.py` (the checker), a `pakem.yaml` pinned to version 2.3.1, and with `--ci` the CI workflow at `.github/workflows/pakem-check.yml`, with `--pr-template` the PR template at `.github/PULL_REQUEST_TEMPLATE.md`. It never overwrites an existing `pakem.yaml` without `--force`.
 
 Then fill in `pakem.yaml`. Pakem never guesses commands. Uncomment the `checks:` lines and write the project's real test, lint, format, and build commands. At least one check is required. Until the checks are filled in, the checker exits 2. That is the expected result, not a failed install.
 

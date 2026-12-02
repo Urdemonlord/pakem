@@ -4,6 +4,13 @@ Every meaningful change to the Pakem rules is recorded here. The format follows 
 
 ## Unreleased
 
+## v2.3.1, 3 Dec 2026
+
+PATCH: OWASP ASVS 5.0.0 named as the primary reference for the application security rules A1-A10 in section 10. No rule changes: no rule text, number, or meaning is touched. Decided by Arya 3 Dec 2026.
+
+- Each rule A1-A10 now names its ASVS 5.0.0 chapter (A1 V1, V2, already in place since PR #7; A2 V1; A3 V8; A4 V11; A5 V7, V3; A6 V6; A7 V5; A8 V6; A9 V16; A10 V13), alongside the existing Top 10, cheat sheet, CWE, and finding references. Chapter mapping verified against the official ASVS 5.0.0 CSV (345 requirements).
+- Section 10 states ASVS 5.0.0 as the primary reference, with the Top 10 and cheat sheets as supporting references. The source line in `examples/10-security.md` lists ASVS 5.0.0.
+
 ## v2.3.0, 3 Dec 2026
 
 MINOR: three compatible additions borrowed from Google's published engineering practices, no Core rule removed or reversed. Decided by Arya 3 Dec 2026 ("oke pinjam").
