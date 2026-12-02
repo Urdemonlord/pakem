@@ -1,6 +1,6 @@
-# Pakem Mini (v2.3.0)
+# Pakem Mini (v2.3.1)
 
-A short version of `CODING-RULES.md` v2.3.0. Only the rules and the Definition of Done. Where it conflicts with the full version, the full version wins. Detail, examples, and evidence are in the full version and in `examples/`.
+A short version of `CODING-RULES.md` v2.3.1. Only the rules and the Definition of Done. Where it conflicts with the full version, the full version wins. Detail, examples, and evidence are in the full version and in `examples/`.
 
 ## Soul: Ponytail [Core]
 
