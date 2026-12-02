@@ -1,5 +1,5 @@
-# Pakem Nano (v2.2.0)
-A 15-line version of `CODING-RULES.md` v2.2.0. Where it conflicts with the full version, the full version wins.
+# Pakem Nano (v2.3.0)
+A 15-line version of `CODING-RULES.md` v2.3.0. Where it conflicts with the full version, the full version wins.
 1. Ponytail: the best code is the code never written, YAGNI, stdlib, native, one line, only then the minimum code.
 2. Context7 first before using a new library API, record library, version, source in the PR body.
 3. TDD: tests first, a green test proves nothing until it has gone red because of an injected bug (`injected -> RED`).

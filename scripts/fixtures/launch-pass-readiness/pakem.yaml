@@ -1,0 +1,11 @@
+pakem:
+  version: "2.1.0"
+checks:
+  test: "true"
+  lint: "true"
+  format: "true"
+  build: "true"
+launch:
+  web_root: public
+  pages_dir: app
+  readiness_doc: docs/launch-readiness.md

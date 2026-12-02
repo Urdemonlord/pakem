@@ -9,6 +9,7 @@ launch:
   web_root: apps/web/public   # dir served at / (static files)
   pages_dir: apps/web/app     # Next.js app dir, or a dir of .html pages
   live_url: https://example.com  # optional; enables HTTP status checks
+  readiness_doc: docs/launch-readiness.md  # optional; the machine check verifies the file exists and names all five operational areas (H10-H14), one markdown heading per area
   programmatic_routes:  # optional; routes generated at scale or published by users
     - "resep/[slug]"    # each must carry a noindex signal until human review (rule C2); a reviewed route is removed from this list, curated job-board routes are never listed
 ```
@@ -25,6 +26,7 @@ launch:
 | M6 | An `og:image` exists for link previews | `launch-web` output |
 | M7 | Any JSON-LD on a page parses and carries `@context` and `@type` (rule C1) | `launch-web` output; a page with no JSON-LD passes vacuously, a block built by a JS expression is listed as skipped and verified in the live smoke test |
 | M8 | Every route declared in `programmatic_routes:` carries a `noindex` signal until human review (rule C2) | `launch-web` output; a route using `generateMetadata` is listed as skipped and verified in the live smoke test |
+| M9 | A readiness document is declared (`readiness_doc:`) and names all five operational areas: capacity, failover, monitoring, rollout, rollback | `launch-web` output; the check verifies the five sections exist as headings, not that their contents are true |
 
 Notes: a Next.js generator file (`robots.ts`, `sitemap.ts`) counts where a static file would, because that is what the framework serves. A page with `generateMetadata` is listed as skipped by the checker, not failed, and its title and description are verified in the live smoke test instead. `robots.txt` controls crawling, not indexing; a page must stay out of the index with `noindex`, not with `robots.txt`. Curated job-board pages are the exception to C2: GenCV job pages stay indexed, because indexing them is the product, not user-published pages (Google user-generated spam guidance, 26 Oct 2026).
 
@@ -41,6 +43,11 @@ Notes: a Next.js generator file (`robots.ts`, `sitemap.ts`) counts where a stati
 | H7 | Core Web Vitals on field data (75th percentile, via PageSpeed Insights): LCP at most 2.5 s, INP at most 200 ms, CLS at most 0.1 | PageSpeed Insights report for the launch URL; if PSI has no field data yet, record "field data unavailable" in the launch PR and re-measure within 28 days of launch |
 | H8 | No programmatic or user-generated page is indexed without a recorded human review naming the page, the reviewer, and the date (rule C2); a reviewed route is removed from `programmatic_routes:` | Review record, per page |
 | H9 | Privacy policy and terms pages exist, when the project collects data or takes payment; text adapted from `templates/PRIVACY_ID.md` and `templates/TERMS_ID.md` and reviewed before use | Links to the live pages, plus the review note |
+| H10 | Volume and capacity estimates: expected traffic, peak, and per-datacenter capacity, with a load test behind the numbers | Estimate and load test result, in the readiness document |
+| H11 | Behavior when a backend dies: how the failure is detected, what the user sees, how to restart without affecting clients, data backup and restore | Failover description and test, in the readiness document |
+| H12 | End-to-end monitoring: internal state and user-facing behavior, alerts, and monitoring of the monitoring itself | Monitoring and alert list, in the readiness document |
+| H13 | Staged rollout plan: canary, staged rollout, and the criteria to proceed or stop | Rollout steps and stop criteria, in the readiness document |
+| H14 | Rollback plan: how to roll back, how long it takes, who decides, and whether data written after launch stays readable | Rollback steps and decision owner, in the readiness document |
 
 ## Out of this checklist, by decision
 

@@ -3,6 +3,7 @@
 Pakem rules applied to Python. This file only holds Pakem-specific commands and examples. For the language itself, use the official Python documentation, do not copy it here.
 
 - Pakem version: v1.2 (draft)
+- Style guide (default, v2.3.0): Google Python Style Guide, https://google.github.io/styleguide/pyguide.html. The project's formatter enforces it as a CI gate; the guide itself is not copied here.
 - Status: commands verified 29 Nov 2026 on a minimal throwaway project in the sandbox (uv 0.13.10, pytest 9.2.0, ruff 0.17.6, Python 3.12): all four adapter commands green, and each one proven to fail on a matching violation (failing test, unused import, unformatted file, syntax error). Still NOT yet verified in a real Arya Python project. The first Python project that adopts Pakem must confirm them against its own repo and record the result here.
 
 ## Commands
