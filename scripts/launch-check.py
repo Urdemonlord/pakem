@@ -31,7 +31,9 @@
 # sitemap.xml is parsed for <loc> entries, a generator is not run, so its
 # output is verified by the live smoke test instead. A page with
 # generateMetadata is listed as skipped, not failed: its title is dynamic
-# and a static scan cannot compare it. JSON-LD (rule C1) is checked only
+# and a static scan cannot compare it. A Google Search Console
+# verification file (google<hex>.html) is not a page and is excluded
+# from the meta check. JSON-LD (rule C1) is checked only
 # where it is literal text: a block built by a JS expression
 # (JSON.stringify, dangerouslySetInnerHTML) cannot be evaluated
 # statically, so it is listed as skipped, not failed. A block that
@@ -341,6 +343,15 @@ OG_NAMES = ("opengraph-image.tsx", "opengraph-image.ts",
             "opengraph-image.jsx", "opengraph-image.js",
             "opengraph-image.png", "opengraph-image.jpg",
             "opengraph-image.jpeg", "opengraph-image.webp")
+# A Google Search Console verification file (google<hex>.html) is not
+# a page: it is a one-line token file served from web_root. It is
+# excluded from the meta check, not failed (skip-don't-fail).
+GOOGLE_VERIFICATION_RE = re.compile(r"google[0-9a-fA-F]+\.html")
+
+
+def _is_google_verification_file(name):
+    """True for a Google Search Console verification filename."""
+    return GOOGLE_VERIFICATION_RE.fullmatch(name) is not None
 # Directories never scanned: hidden dirs, node_modules, the Next.js
 # build dir, and caches. Framework dirs that hold no routable pages
 # (api, components) are skipped only under pages_dir, never under
@@ -548,43 +559,66 @@ def check_og_image(web_root, pages_dir):
                    'tag, and no openGraph.images in any scanned page')
 
 
+_IDENT_CHARS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+                         "abcdefghijklmnopqrstuvwxyz0123456789_$")
+
+
+def _find_metadata_export(text):
+    """Index of a real `export const metadata` declaration, or -1.
+
+    A longer name such as `export const metadata2` is not a match:
+    the char after the marker must not be an identifier char. The
+    search continues past such false matches, so a file that declares
+    `metadata2` before the real `metadata` still finds the real one."""
+    marker = "export const metadata"
+    at = text.find(marker)
+    while at != -1:
+        after = at + len(marker)
+        if after >= len(text) or text[after] not in _IDENT_CHARS:
+            return at
+        at = text.find(marker, at + 1)
+    return -1
+
+
 def metadata_span(text):
     """The metadata declaration only, not the 1500 chars after it.
 
     Finds the first metadata marker, then the object literal that
     follows it, matched with a brace counter that skips quoted strings.
-    Returns "" when the declaration cannot be delimited; callers fall
-    back to the window after the marker in that case.
+    The marker must be the whole name `metadata`, not a longer one
+    such as `metadata2`. Returns "" when the declaration cannot be
+    delimited; callers fall back to the window after the marker in
+    that case.
     """
-    for marker in ("export const metadata", "pageMetadata("):
-        at = text.find(marker)
-        if at == -1:
-            continue
-        open_at = text.find("{", at)
-        if open_at == -1:
-            return ""
-        depth = 0
-        quote = None
-        i = open_at
-        while i < len(text):
-            c = text[i]
-            if quote is not None:
-                if c == "\\":
-                    i += 2
-                    continue
-                if c == quote:
-                    quote = None
-            elif c in ("'", '"', "`"):
-                quote = c
-            elif c == "{":
-                depth += 1
-            elif c == "}":
-                depth -= 1
-                if depth == 0:
-                    return text[open_at:i + 1]
-            i += 1
-        return text[at:at + 1500]
-    return ""
+    at = _find_metadata_export(text)
+    if at == -1:
+        at = text.find("pageMetadata(")
+    if at == -1:
+        return ""
+    open_at = text.find("{", at)
+    if open_at == -1:
+        return ""
+    depth = 0
+    quote = None
+    i = open_at
+    while i < len(text):
+        c = text[i]
+        if quote is not None:
+            if c == "\\":
+                i += 2
+                continue
+            if c == quote:
+                quote = None
+        elif c in ("'", '"', "`"):
+            quote = c
+        elif c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return text[open_at:i + 1]
+        i += 1
+    return text[at:at + 1500]
 
 
 def layout_values(path):
@@ -629,7 +663,7 @@ def const_value_before(text, key):
     The value is returned unstripped, so a blank const (' ') stays
     distinguishable from a missing one; callers strip it.
     """
-    at = text.find("export const metadata")
+    at = _find_metadata_export(text)
     if at == -1:
         at = text.find("pageMetadata(")
     head = text[:at] if at != -1 else ""
@@ -657,7 +691,8 @@ def check_meta(project_dir, web_root, pages_dir):
                 if name in PAGE_NAMES:
                     pages.append(path)
                     seen.add(path)
-                elif name.endswith(".html") and name != "404.html":
+                elif (name.endswith(".html") and name != "404.html" and
+                        not _is_google_verification_file(name)):
                     pages.append(path)
                     seen.add(path)
     if not pages:

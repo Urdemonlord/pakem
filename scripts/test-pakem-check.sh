@@ -119,6 +119,12 @@ check_absent launch-pass-jsonld-line-comment 0 "launch-web: 8 passed, 0 failed" 
 # FAIL it, instead of both being silently skipped.
 check launch-fail-noindex-generateMetadata-comment 1 "launch-web: noindex FAIL"
 check launch-fail-meta-generateMetadata-comment 1 "duplicate title 'Home'"
+# Follow-up (2 Dec 2026): `export const metadata2` must not match the
+# metadata marker (word boundary after the name), and a Google Search
+# Console verification file (google<hex>.html) is not a page.
+check launch-fail-meta-metadata2 1 "no literal title and description in metadata"
+check launch-pass-metadata2 0 "6 passed, 0 failed"
+check launch-pass-gsc 0 "6 passed, 0 failed"
 check fail-justification 1 "FAIL [no-justification-comments]"
 check fail-good-enough 1 "FAIL [no-justification-comments]"
 check fail-string-then-comment 1 "FAIL [no-justification-comments]"
