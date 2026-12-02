@@ -1,6 +1,6 @@
-# Pakem Mini (v1.2.0)
+# Pakem Mini (v2.1.0)
 
-A short version of `CODING-RULES.md` v1.2.0. Only the rules and the Definition of Done. Where it conflicts with the full version, the full version wins. Detail, examples, and evidence are in the full version and in `examples/`.
+A short version of `CODING-RULES.md` v2.1.0. Only the rules and the Definition of Done. Where it conflicts with the full version, the full version wins. Detail, examples, and evidence are in the full version and in `examples/`.
 
 ## Soul: Ponytail [Core]
 
@@ -54,6 +54,8 @@ Runtime PR (changes product behavior):
 
 Non-runtime PR (documentation only, static config only, internal tooling only): evidence fits the kind (link check and factual review, or validation and a runtime check), no unproven claim about product behavior, PR body `--body-file`, Ponytail review done. No screenshot, bug injection, or runtime smoke test needed. When it turns out to touch runtime behavior, it moves to the runtime DoD.
 
+Launch DoD (web projects facing the public, on top of the runtime DoD): the checklist in `templates/LAUNCH_CHECKLIST.md` must be complete, with evidence. Machine-checked by the `launch-web` check: 404 page, `robots.txt`, `sitemap.xml`, favicon, a unique title and description per page, `og:image`, JSON-LD that parses and carries `@context` and `@type` (C1), and a `noindex` signal on every route declared in `programmatic_routes:` (C2). Manual, proven with a screenshot or smoke test: loading states, form error states, thank you page, mobile breakpoints, alt-text audit, structured data matching the visible page, and Core Web Vitals on field data (75th percentile, PageSpeed Insights): LCP at most 2.5 s, INP at most 200 ms, CLS at most 0.1. Programmatic and user-generated pages default to `noindex` until a recorded human review approves them; curated job-board pages stay indexed (GenCV job pages: indexing them is the product). Privacy policy and terms pages exist when the project collects data or takes payment; Bahasa Indonesia templates are in `templates/PRIVACY_ID.md` and `templates/TERMS_ID.md`, a starting point, not legal advice.
+
 ## 6. Engineering Evidence [Core]
 
 Every claim uses the format: `CLAIM:` one sentence, an observable behavior, `VERDICT: VERIFIED | PARTIAL | FAILED`, `EVIDENCE:` the exact commands run and their results, `UNVERIFIED:` what is not yet proven and why. A claim is downgraded when its evidence is weaker than its words. Exit code 0 alone is not evidence.
@@ -69,3 +71,16 @@ Adaptive in application, conservative in rule changes. Core Rules may not be cha
 ## 10. Security [Core]
 
 The single source for security rules. Never commit a secret, never show one in a log, a PR body, a commit message, a screenshot, or chat. A leaked secret is cleared by rewriting the branch history to one clean commit and force-pushing, a follow-up commit does not clear it. Test code holds no literal secret, not even a fake one. A PR body is written to a file first, then sent with `--body-file`, never `--body "..."` with backticks. Credentials move only through the Secure Vault, a connector, or the browser sign-in. A public repo is never the source of truth for private runtime configuration. Security may never be cut by Ponytail, and may not be excepted quietly.
+
+Application security (A1-A10, one line each; OWASP reference and examples in the full version):
+
+- A1 Validate input at the trust boundary; reject what does not match an allowlist.
+- A2 Parameterized queries always; encode output for its context, sanitize Markdown rendered as HTML.
+- A3 Authorize on the server, on every request; deny by default, check resource ownership.
+- A4 Local passwords are Argon2id only (19 MiB, 2 passes, 1 lane), when the product stores local passwords.
+- A5 Sessions are server state with a random ID (CSPRNG, 64-bit entropy minimum), regenerated at login; cookie HttpOnly, Secure, SameSite.
+- A6 Password reset leaks nothing: random short-lived token, same answer whether the email exists or not, rate limited.
+- A7 Uploads are allowlisted from file content, bounded, renamed, stored outside the webroot; antivirus is an extra layer, not a replacement.
+- A8 Rate limit every auth endpoint (starting point: 5 attempts per minute per IP), with backoff and a generic error.
+- A9 Generic errors to the user, detail only to the server log; debug mode and stack traces never on in production.
+- A10 Databases and internal services are not public; the database user has least privilege.

@@ -6,7 +6,7 @@ Global coding rules. A rulebook, not advice. Where it conflicts with old habits,
 
 Pakem is the engineering standard for every project, repo, and coding task: one set of rules, enforced the same way everywhere, that learns from real failures instead of opinions. Its soul is Ponytail, a senior dev who is lazy in the efficient sense. The best code is the code never written.
 
-Version 2.0.0. English is the source of truth. License: MIT.
+Version 2.1.0. English is the source of truth. License: MIT.
 
 ## The soul: Ponytail
 
@@ -33,12 +33,12 @@ Ponytail may never cut tests and proof discipline, security and credentials, dom
 | 2 | Domain-Driven Design, one aggregate root per bounded context [Core] |
 | 3 | Clean Code [Core] |
 | 4 | KISS, inside Ponytail |
-| 5 | Definition of Done per PR [Core] |
+| 5 | Definition of Done per PR, plus the Launch DoD for public web projects [Core] |
 | 6 | Engineering Evidence: `CLAIM / VERDICT / EVIDENCE / UNVERIFIED` [Core] |
 | 7 | Enforcement, exceptions only with Arya's approval |
 | 8 | Lessons from Hermes |
 | 9 | Mahoraga adaptation: adaptation without mutation |
-| 10 | Security, the single source for security rules |
+| 10 | Security, the single source for security rules, plus application security A1-A10 |
 
 Every section carries a label: Core (mandatory for all projects), Conditional (mandatory when its condition holds), Adapter (form depends on the language), or Project-specific (content lives in the project's own document).
 
@@ -61,7 +61,7 @@ Pakem changes only from evidence, never from a hunch.
 
 Validated in the field on two live projects with different stacks, 29 Nov 2026: IRIS (Rust, Partial, 327 tests) and GenCV (TypeScript, Partial, 211 tests). The shared pattern in both: DDD without an aggregate root or a single apply path.
 
-The first rule change from Pakem's own data is P8, env validation at startup, from findings 008 and 011, which share the same root cause. Eleven findings are recorded as of 1 Dec 2026.
+The first rule change from Pakem's own data is P8, env validation at startup, from findings 008 and 011, which share the same root cause. Fourteen findings are recorded as of 2 Dec 2026.
 
 ## Use it in your project
 
@@ -84,8 +84,8 @@ Short variants exist for agents with small context windows: `CODING-RULES-mini.m
 - `validation/`, the field validation reports
 - `adapters/`, per-stack rules
 - `examples/`, correct and incorrect examples
-- `scripts/pakem-check.sh`, the checker, plus `scripts/fixtures/` and `scripts/test-pakem-check.sh`
-- `templates/`, PR template, project supplement template, CI workflow
+- `scripts/pakem-check.sh`, the checker, plus `scripts/launch-check.py` (the `launch-web` check), `scripts/fixtures/` and `scripts/test-pakem-check.sh`
+- `templates/`, PR template, project supplement template, launch checklist, CI workflow
 
 ## Changing the rules
 

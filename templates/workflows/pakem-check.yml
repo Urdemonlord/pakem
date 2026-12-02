@@ -2,6 +2,8 @@
 #
 # Copy this file to .github/workflows/pakem-check.yml and copy
 # scripts/pakem-check.sh to scripts/pakem-check.sh in the same repo.
+# The launch-web check needs scripts/launch-check.py next to it,
+# so copy that file too.
 # The workflow runs the same script local runs use, so CI and local
 # report the same result.
 #

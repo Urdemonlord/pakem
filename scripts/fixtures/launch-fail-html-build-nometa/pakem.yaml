@@ -1,0 +1,9 @@
+pakem:
+  version: "2.1.0"
+checks:
+  test: "true"
+  lint: "true"
+  format: "true"
+  build: "true"
+launch:
+  web_root: public

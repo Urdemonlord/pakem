@@ -3,7 +3,9 @@
 # Each fixture is a tiny project dir under fixtures/. Expected exit codes:
 # pass -> 0, fail-* -> 1 with FAIL [name], missing/no-checks/empty-checks -> 2.
 # The built-in no-justification-comments check runs in every fixture, so
-# the pass count is now 5 (4 declared + 1 built-in). The fail-lint fixture
+# the pass count is now 5 (4 declared + 1 built-in). Fixtures that declare
+# a `launch:` section also run the launch-web check, so their pass count
+# is 6 (4 declared + 2 built-in). The fail-lint fixture
 # writes `lint: false` as a bare YAML boolean on purpose:
 # it proves the script coerces it to the shell command `false` instead of
 # treating it as no command (the bug found 28 Nov 2026).
@@ -31,6 +33,50 @@ check pass 0 "5 passed, 0 failed"
 check pass-justification 0 "5 passed, 0 failed"
 check pass-negated-good-enough 0 "5 passed, 0 failed"
 check pass-string-url 0 "5 passed, 0 failed"
+# Launch DoD fixtures: launch-pass is a Next.js-style app dir, launch-pass-html
+# is a static HTML site (the second stack). Each fail fixture breaks exactly
+# one launch sub-check; the others still pass.
+check launch-pass 0 "6 passed, 0 failed"
+check launch-pass-html 0 "6 passed, 0 failed"
+check launch-fail-robots 1 "FAIL [launch-web]"
+check launch-fail-sitemap 1 "FAIL [launch-web]"
+check launch-fail-meta-duplicate 1 "FAIL [launch-web]"
+check launch-fail-meta-missing 1 "FAIL [launch-web]"
+check launch-fail-favicon 1 "FAIL [launch-web]"
+check launch-fail-404 1 "FAIL [launch-web]"
+check launch-fail-og 1 "FAIL [launch-web]"
+check launch-fail-html-build-nometa 1 "FAIL [launch-web]"
+# Round 2 regressions (cron review of PR #2): inherited literal titles
+# count toward M5 uniqueness, a page's own literal wins over the layout
+# for that half only, and og:image needs a real meta tag, not a mention.
+check launch-fail-meta-inherited-duplicate 1 "FAIL [launch-web]"
+check launch-fail-meta-inherited-partial 1 "duplicate title 'Home'"
+check launch-fail-og-comment 1 "FAIL [launch-web]"
+check launch-pass-og-meta 0 "6 passed, 0 failed"
+# Round 2b (cron follow-up): metadata merges per field up the layout
+# chain, og:image also counts from openGraph.images, and a const title
+# declared after the metadata does not count as the inherited title.
+check launch-pass-meta-partial 0 "6 passed, 0 failed"
+check launch-pass-og-opengraph 0 "6 passed, 0 failed"
+check launch-pass-layout-const-trap 0 "6 passed, 0 failed"
+# Round 2c (cron follow-up): a page title from a module-level const
+# declared before the metadata counts as the page's own title, not the
+# layout's; two pages with different const titles must not be reported
+# as duplicates of the inherited layout title.
+check launch-pass-page-const-title 0 "6 passed, 0 failed"
+# Round 3 (group C, rules C1-C2): JSON-LD must parse and carry @context
+# and @type, and a declared programmatic route must carry noindex. The
+# pass fixtures use the "launch-web: 8 passed, 0 failed" marker, proving
+# both new sub-checks ran and passed; the fail fixtures use the failing
+# sub-check's own line as the marker.
+check launch-pass-jsonld-noindex 0 "launch-web: 8 passed, 0 failed"
+check launch-pass-noindex-robots-string 0 "launch-web: 8 passed, 0 failed"
+check launch-pass-noindex-html 0 "launch-web: 8 passed, 0 failed"
+check launch-pass-noindex-dynamic 0 "launch-web: noindex: skipped"
+check launch-pass-jsonld-js 0 "launch-web: json-ld: skipped"
+check launch-fail-jsonld 1 "launch-web: json-ld FAIL"
+check launch-fail-jsonld-nocontext 1 "launch-web: json-ld FAIL"
+check launch-fail-noindex 1 "launch-web: noindex FAIL"
 check fail-justification 1 "FAIL [no-justification-comments]"
 check fail-good-enough 1 "FAIL [no-justification-comments]"
 check fail-string-then-comment 1 "FAIL [no-justification-comments]"
