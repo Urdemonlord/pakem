@@ -8,7 +8,7 @@ Pakem is a compact engineering rulebook for small teams and solo builders, assem
 
 Too heavy? Start smaller. The [mini](CODING-RULES-mini.md) rulebook keeps the core rules for a small team, and the [nano](CODING-RULES-nano.md) rulebook keeps only the non-negotiables for a solo project. Full Pakem is the ceiling, not the entry ticket.
 
-Version 2.4.0. English is the source of truth. License: MIT.
+Version 2.4.1. English is the source of truth. License: MIT.
 
 ## The soul: Ponytail
 
@@ -76,11 +76,11 @@ bash scripts/install.sh --ci --pr-template .
 Or without a checkout. Download the installer first, read it, then run it:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Urdemonlord/pakem/v2.4.0/scripts/install.sh -o /tmp/pakem-install.sh
+curl -fsSL https://raw.githubusercontent.com/Urdemonlord/pakem/v2.4.1/scripts/install.sh -o /tmp/pakem-install.sh
 bash /tmp/pakem-install.sh --ci --pr-template .
 ```
 
-What that copies into your project: `scripts/pakem-check.sh` and `scripts/launch-check.py` (the checker), a `pakem.yaml` pinned to version 2.4.0, and with `--ci` the CI workflow at `.github/workflows/pakem-check.yml`, with `--pr-template` the PR template at `.github/PULL_REQUEST_TEMPLATE.md`. It never overwrites an existing `pakem.yaml` without `--force`.
+What that copies into your project: `scripts/pakem-check.sh` and `scripts/launch-check.py` (the checker), a `pakem.yaml` pinned to version 2.4.1, and with `--ci` the CI workflow at `.github/workflows/pakem-check.yml`, with `--pr-template` the PR template at `.github/PULL_REQUEST_TEMPLATE.md`. It never overwrites an existing `pakem.yaml` without `--force`.
 
 Then fill in `pakem.yaml`. Pakem never guesses commands. Uncomment the `checks:` lines and write the project's real test, lint, format, and build commands. At least one check is required. Until the checks are filled in, the checker exits 2. That is the expected result, not a failed install.
 
@@ -118,6 +118,10 @@ Do not edit `CODING-RULES.md` directly to add a rule. Record the failure as a fi
 
 Pakem is in active use and still learning. It is validated, not finished. The observation window for the v1.3 findings was cut short on Arya's order to ship v2.0, and the Python adapter still awaits confirmation in a real Python project. What is written here is what has been verified, and the gaps are stated, not hidden.
 
+v2.3.1 is the community baseline. From this version onward, rule changes ship at most once a month, wording fixes ship as PATCH, and any change that tightens a rule is released as MINOR with a written rationale.
+
 All comparison scores cited here (Google 38/90, OWASP ASVS 43/90, 12-Factor App 26/90) are qualitative self-assessments by the author, not independent audits. Treat them as a map of overlap, not a grade.
 
 Questions the community asks first are answered in [docs/faq.md](docs/faq.md).
+
+The experiment behind the claim is published in [docs/validation/pakem-vs-no-pakem.md](docs/validation/pakem-vs-no-pakem.md): the same web built with and without Pakem, both passing 14/14 acceptance checks.
