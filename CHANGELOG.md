@@ -4,6 +4,15 @@ Every meaningful change to the Pakem rules is recorded here. The format follows 
 
 ## Unreleased
 
+## v2.4.1, 3 Dec 2026
+
+PATCH: docs only, no rule changes. The validation experiment is published in the repo, and v2.3.1 is declared the community baseline.
+
+v2.3.1 is the community baseline. From this version onward, rule changes ship at most once a month, wording fixes ship as PATCH, and any change that tightens a rule is released as MINOR with a written rationale.
+
+- New `docs/validation/pakem-vs-no-pakem.md`: the Pakem vs no-Pakem experiment report (2-3 Dec 2026), published verbatim, numbers and conclusions unchanged. Both builds pass 14/14 acceptance checks; Pakem's value is fail-fast behaviour, no silent data loss, and mutation proof, not speed. Linked from the Status section of `README.md`.
+- The baseline note above is now stated in the Status section of `README.md` as well as here. v2.4.0 is the first release under the new cadence, not the baseline; v2.3.1 stays the baseline as written.
+
 ## v2.4.0, 3 Dec 2026
 
 MINOR: rule tightening, no rule removed or reversed. Session ID entropy minimum in A5 rises from 64-bit to 128-bit, aligned with OWASP ASVS 5.0.0 V7.2.3. A session ID that passed yesterday can fail today, which is why this ships as MINOR with a written rationale, not as PATCH. Decided by Arya 3 Dec 2026 (community launch pre-mortem, H2 option 1).
