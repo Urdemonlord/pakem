@@ -4,9 +4,11 @@
 
 Global coding rules. A rulebook, not advice. When it clashes with an old habit, the rulebook wins.
 
-Pakem is the engineering standard for every project, repo, and coding task. One set of rules, enforced the same way everywhere. It learns from real failures, not opinions. Its soul is Ponytail, a senior dev who is lazy in the efficient sense: the best code is the code never written.
+Pakem is a compact engineering rulebook for small teams and solo builders, assembled from XP, TDD, DDD, and Clean Code, with proof discipline on every change. It is validated in its author's projects, not yet proven at large-team scale. One set of rules, enforced the same way everywhere. It learns from real failures, not opinions. Its soul is Ponytail, a senior dev who is lazy in the efficient sense: the best code is the code never written.
 
-Version 2.3.1. English is the source of truth. License: MIT.
+Too heavy? Start smaller. The [mini](CODING-RULES-mini.md) rulebook keeps the core rules for a small team, and the [nano](CODING-RULES-nano.md) rulebook keeps only the non-negotiables for a solo project. Full Pakem is the ceiling, not the entry ticket.
+
+Version 2.4.0. English is the source of truth. License: MIT.
 
 ## The soul: Ponytail
 
@@ -74,11 +76,11 @@ bash scripts/install.sh --ci --pr-template .
 Or without a checkout. Download the installer first, read it, then run it:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Urdemonlord/pakem/v2.3.1/scripts/install.sh -o /tmp/pakem-install.sh
+curl -fsSL https://raw.githubusercontent.com/Urdemonlord/pakem/v2.4.0/scripts/install.sh -o /tmp/pakem-install.sh
 bash /tmp/pakem-install.sh --ci --pr-template .
 ```
 
-What that copies into your project: `scripts/pakem-check.sh` and `scripts/launch-check.py` (the checker), a `pakem.yaml` pinned to version 2.3.1, and with `--ci` the CI workflow at `.github/workflows/pakem-check.yml`, with `--pr-template` the PR template at `.github/PULL_REQUEST_TEMPLATE.md`. It never overwrites an existing `pakem.yaml` without `--force`.
+What that copies into your project: `scripts/pakem-check.sh` and `scripts/launch-check.py` (the checker), a `pakem.yaml` pinned to version 2.4.0, and with `--ci` the CI workflow at `.github/workflows/pakem-check.yml`, with `--pr-template` the PR template at `.github/PULL_REQUEST_TEMPLATE.md`. It never overwrites an existing `pakem.yaml` without `--force`.
 
 Then fill in `pakem.yaml`. Pakem never guesses commands. Uncomment the `checks:` lines and write the project's real test, lint, format, and build commands. At least one check is required. Until the checks are filled in, the checker exits 2. That is the expected result, not a failed install.
 
@@ -115,3 +117,7 @@ Do not edit `CODING-RULES.md` directly to add a rule. Record the failure as a fi
 ## Status
 
 Pakem is in active use and still learning. It is validated, not finished. The observation window for the v1.3 findings was cut short on Arya's order to ship v2.0, and the Python adapter still awaits confirmation in a real Python project. What is written here is what has been verified, and the gaps are stated, not hidden.
+
+All comparison scores cited here (Google 38/90, OWASP ASVS 43/90, 12-Factor App 26/90) are qualitative self-assessments by the author, not independent audits. Treat them as a map of overlap, not a grade.
+
+Questions the community asks first are answered in [docs/faq.md](docs/faq.md).
