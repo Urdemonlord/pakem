@@ -4,6 +4,14 @@ Every meaningful change to the Pakem rules is recorded here. The format follows 
 
 ## Unreleased
 
+## v2.4.0, 3 Dec 2026
+
+MINOR: rule tightening, no rule removed or reversed. Session ID entropy minimum in A5 rises from 64-bit to 128-bit, aligned with OWASP ASVS 5.0.0 V7.2.3. A session ID that passed yesterday can fail today, which is why this ships as MINOR with a written rationale, not as PATCH. Decided by Arya 3 Dec 2026 (community launch pre-mortem, H2 option 1).
+
+- A5 in `CODING-RULES.md` and `CODING-RULES-mini.md`: CSPRNG session ID minimum entropy 64-bit to 128-bit.
+- `README.md`: opening line states the honest scope (small teams and solo builders, validated in the author's projects, not yet proven at large-team scale); the Status section carries the comparison-score disclaimer; a short adoption path points to the mini and nano rulebooks.
+- New `docs/faq.md`: five one-line answers to the questions the community asks first.
+
 ## v2.3.1, 3 Dec 2026
 
 PATCH: OWASP ASVS 5.0.0 named as the primary reference for the application security rules A1-A10 in section 10. No rule changes: no rule text, number, or meaning is touched. Decided by Arya 3 Dec 2026.

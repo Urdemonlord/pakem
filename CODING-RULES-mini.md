@@ -1,6 +1,6 @@
-# Pakem Mini (v2.3.1)
+# Pakem Mini (v2.4.0)
 
-A short version of `CODING-RULES.md` v2.3.1. Only the rules and the Definition of Done. Where it conflicts with the full version, the full version wins. Detail, examples, and evidence are in the full version and in `examples/`.
+A short version of `CODING-RULES.md` v2.4.0. Only the rules and the Definition of Done. Where it conflicts with the full version, the full version wins. Detail, examples, and evidence are in the full version and in `examples/`.
 
 ## Soul: Ponytail [Core]
 
@@ -79,7 +79,7 @@ Application security (A1-A10, one line each; OWASP reference and examples in the
 - A2 Parameterized queries always; encode output for its context, sanitize Markdown rendered as HTML.
 - A3 Authorize on the server, on every request; deny by default, check resource ownership.
 - A4 Local passwords are Argon2id only (19 MiB, 2 passes, 1 lane), when the product stores local passwords.
-- A5 Sessions are server state with a random ID (CSPRNG, 64-bit entropy minimum), regenerated at login; cookie HttpOnly, Secure, SameSite.
+- A5 Sessions are server state with a random ID (CSPRNG, 128-bit entropy minimum), regenerated at login; cookie HttpOnly, Secure, SameSite.
 - A6 Password reset leaks nothing: random short-lived token, same answer whether the email exists or not, rate limited.
 - A7 Uploads are allowlisted from file content, bounded, renamed, stored outside the webroot; antivirus is an extra layer, not a replacement.
 - A8 Rate limit every auth endpoint (starting point: 5 attempts per minute per IP), with backoff and a generic error.
