@@ -16,7 +16,7 @@ Mulai dari rulebook nano atau mini. Pakem penuh adalah langit-langitnya, bukan t
 
 ## Skor matriksnya lo nilai sendiri.
 
-Betul, ketiganya penilaian kualitatif penulis, tertulis terbuka di README dan di file matriksnya. Angkanya peta irisan, bukan nilai audit independen.
+Betul, ketiganya penilaian kualitatif penulis, tertulis terbuka di README. Angkanya peta irisan, bukan nilai audit independen.
 
 ## Kenapa ID sesi cuma 64-bit?
 

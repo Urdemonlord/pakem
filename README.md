@@ -118,6 +118,6 @@ Do not edit `CODING-RULES.md` directly to add a rule. Record the failure as a fi
 
 Pakem is in active use and still learning. It is validated, not finished. The observation window for the v1.3 findings was cut short on Arya's order to ship v2.0, and the Python adapter still awaits confirmation in a real Python project. What is written here is what has been verified, and the gaps are stated, not hidden.
 
-All comparison scores in this repo (Google 38/90, OWASP ASVS 43/90, 12-Factor App 26/90) are qualitative self-assessments by the author, not independent audits. Treat them as a map of overlap, not a grade.
+All comparison scores cited here (Google 38/90, OWASP ASVS 43/90, 12-Factor App 26/90) are qualitative self-assessments by the author, not independent audits. Treat them as a map of overlap, not a grade.
 
 Questions the community asks first are answered in [docs/faq.md](docs/faq.md).
