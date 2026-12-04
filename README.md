@@ -8,7 +8,7 @@ Pakem is a compact engineering rulebook for small teams and solo builders, assem
 
 Too heavy? Start smaller. The [mini](CODING-RULES-mini.md) rulebook keeps the core rules for a small team, and the [nano](CODING-RULES-nano.md) rulebook keeps only the non-negotiables for a solo project. Full Pakem is the ceiling, not the entry ticket.
 
-Version 2.4.1. English is the source of truth. License: MIT.
+Version 2.5.0. English is the source of truth. License: MIT.
 
 ## The soul: Ponytail
 
@@ -41,6 +41,7 @@ Ponytail never cuts these: tests and proof discipline, security and credentials,
 | 8 | Lessons from Hermes |
 | 9 | Mahoraga adaptation: adaptation without mutation |
 | 10 | Security, the single source for security rules, plus application security A1-A10 |
+| 11 | Research first, one research file per task when the build depends on facts outside the repo [Conditional] |
 
 Every section carries a label. Core means mandatory for all projects. Conditional means mandatory when its condition holds. Adapter means the form depends on the language. Project-specific means the content lives in the project's own document.
 
@@ -76,11 +77,11 @@ bash scripts/install.sh --ci --pr-template .
 Or without a checkout. Download the installer first, read it, then run it:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Urdemonlord/pakem/v2.4.1/scripts/install.sh -o /tmp/pakem-install.sh
+curl -fsSL https://raw.githubusercontent.com/Urdemonlord/pakem/v2.5.0/scripts/install.sh -o /tmp/pakem-install.sh
 bash /tmp/pakem-install.sh --ci --pr-template .
 ```
 
-What that copies into your project: `scripts/pakem-check.sh` and `scripts/launch-check.py` (the checker), a `pakem.yaml` pinned to version 2.4.1, and with `--ci` the CI workflow at `.github/workflows/pakem-check.yml`, with `--pr-template` the PR template at `.github/PULL_REQUEST_TEMPLATE.md`. It never overwrites an existing `pakem.yaml` without `--force`.
+What that copies into your project: `scripts/pakem-check.sh` and `scripts/launch-check.py` (the checker), a `pakem.yaml` pinned to version 2.5.0, and with `--ci` the CI workflow at `.github/workflows/pakem-check.yml`, with `--pr-template` the PR template at `.github/PULL_REQUEST_TEMPLATE.md`. It never overwrites an existing `pakem.yaml` without `--force`.
 
 Then fill in `pakem.yaml`. Pakem never guesses commands. Uncomment the `checks:` lines and write the project's real test, lint, format, and build commands. At least one check is required. Until the checks are filled in, the checker exits 2. That is the expected result, not a failed install.
 

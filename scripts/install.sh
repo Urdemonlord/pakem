@@ -38,7 +38,7 @@
 
 set -u
 
-PAKEM_VERSION="${PAKEM_VERSION:-2.4.1}"
+PAKEM_VERSION="${PAKEM_VERSION:-2.5.0}"
 PAKEM_REPO="${PAKEM_REPO:-Urdemonlord/pakem}"
 PAKEM_TARBALL_URL="${PAKEM_TARBALL_URL:-https://github.com/${PAKEM_REPO}/archive/refs/tags/v${PAKEM_VERSION}.tar.gz}"
 

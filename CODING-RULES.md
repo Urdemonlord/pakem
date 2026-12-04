@@ -1,11 +1,11 @@
 # Global Coding Rules (Pakem)
 
-Version: v2.4.1 (3 Dec 2026). Date: 3 Dec 2026. Status: applies GLOBALLY to all projects, repos, and coding work going forward.
+Version: v2.5.0 (4 Dec 2026). Date: 4 Dec 2026. Status: applies GLOBALLY to all projects, repos, and coding work going forward.
 Origin: the Universal Herd coding rules (`workspace/universal-herd/CODING-RULES.md`, 28 Nov 2026), generalized on Arya's order, 28 Nov 2026 12:28 WIB.
 Note: the Indonesian original of v1.1.0 is archived at `archive/pakem-v1.1.0-id/CODING-RULES.md`. This English version is the source of truth.
 This document is the rulebook, not advice. Where it conflicts with old habits, it wins. Where a project-specific rule conflicts with it, it wins, unless Arya explicitly approves the exception.
 
-The soul of Pakem: Ponytail. Ponytail is a senior dev who is lazy in the efficient sense, not the careless one. The best code is the code never written. Ponytail is not one part of this kit, he is the first reviewer of every other rule: every XP, DDD, and Clean Code decision must pass the Ponytail ladder before it is written. The other foundations: SDLC Extreme Programming, Domain-Driven Design, Clean Code, and KISS, which now live inside Ponytail, not beside it. Plus one rule zero: check Context7 first, after the Ponytail ladder answers "this really needs to exist".
+The soul of Pakem: Ponytail. Ponytail is a senior dev who is lazy in the efficient sense, not the careless one. The best code is the code never written. Ponytail is not one part of this kit, he is the first reviewer of every other rule: every XP, DDD, and Clean Code decision must pass the Ponytail ladder before it is written. The other foundations: SDLC Extreme Programming, Domain-Driven Design, Clean Code, and KISS, which now live inside Ponytail, not beside it. Plus one rule zero: check Context7 first, after the Ponytail ladder answers "this really needs to exist". Plus research first when the work depends on facts outside the repo, before design-direction or code (section 11).
 
 The architecture of the rules, top to bottom: PONYTAIL as the highest philosophy, as little code and as little complexity as possible. Context7 for API correctness. XP for the development process. DDD for domain integrity. Clean Code for implementation quality. ENGINEERING EVIDENCE for test evidence, proof, and honest reporting. DEFINITION OF DONE, only claim what has actually been verified. SECURITY, no secret in the repo, no secret in the open, and no shortcut past it.
 
@@ -330,3 +330,18 @@ The bullets above cover secrets. The rules below cover the application itself. E
 - **A9 Generic errors to the user, detail only to the server log [Core].** Debug mode and stack traces are never on in production. The user gets a generic message plus a trackable error code; the stack trace, query, and internal file names go to the server log only. Reference: OWASP Top 10 2021, A05 Security Misconfiguration; ASVS 5.0.0 V16.
 - **A10 Databases and internal services are not public [Conditional: applies when the project deploys a database or internal service].** The database user has least privilege, and its credentials are not the application credentials. This is deploy configuration, recorded in the deploy adapter, not application code. Reference: OWASP Top 10 2021, A05 Security Misconfiguration; ASVS 5.0.0 V13.
 - Security and credentials may never be cut by Ponytail, and may not be excepted quietly. See section 7 for the exception process.
+
+## 11. Research First [Conditional: applies when what is built depends on facts outside the repo]
+
+Correct and incorrect examples: the PLN landing rebuild, `~/workspace/weblab/examples/landing-pln/` (v1, built without research) versus `landing-pln-v2/` (v2, built after research), 4 Dec 2026. V1 used a Swiss token set with no PLN blue, the old motto, and 7 unverified service claims. V2 uses the official colours from the PLN identity guide p. 13 (yellow #FFFF00, red #FF0000, blue #00AFF0, dark teal #035B71, bright teal #00A2B9), the current motto "Empower All", and 7 claims retracted. The checker stayed 8/8 and the tests 21/21 in both versions, so no existing rule caught the error. Only research did. Research cost: one 755-line file with a source per claim. Research answers what the facts are, live verification answers whether the build runs and renders correctly. Both run.
+
+Before design-direction or code is written, when what is built depends on facts outside the repo (a brand, a company, a product, a service, a third-party API, or real-world data):
+
+- Write one research file per task in the working folder first. Every claim in it names its source plus URL and access date. A claim with no source goes in a NOT VERIFIED section, never guessed.
+- Build only from that research file. Colours, copy, numbers, service conditions, and channel names must trace to one line in the research file. What is not in the research file must not appear in the product.
+- Retracted claims are recorded, not deleted silently. The research file records what an earlier version claimed and why it was retracted, so the same mistake is not repeated in the next round.
+- A third-party copy of an official document is recorded as a copy, not presented as the official source. Example: the PLN identity guide was read through a Scribd copy, not a file hosted on pln.co.id, so the HEX values need confirmation against the original document for absolute certainty.
+- The report or PR carries one line: which research file, how many claims verified, how many retracted, and what is still unverified. Without that line, the research is treated as not done.
+- When no official source is found, stop at that fact and ask Arya, or mark it unverified. Never guess from an old source or memory.
+- This step does not apply when the content comes purely from the repo itself. Skipping it is recorded in one line. Arya can override this step with one word.
+- This step is a written rule the agent runs at the start of work, not a tool, a config file, or an env var. It does not replace section 0: Context7 answers how a library API works, this section answers what the facts are that the build depends on.

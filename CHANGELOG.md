@@ -4,6 +4,17 @@ Every meaningful change to the Pakem rules is recorded here. The format follows 
 
 ## Unreleased
 
+## v2.5.0, 4 Dec 2026
+
+MINOR: new compatible rule, no Core rule removed or reversed. Section 11 Research First: when what is built depends on facts outside the repo, write one research file per task first, with a named source plus URL and access date per claim, and build only from that file.
+
+Applied on Arya's explicit order, 4 Dec 2026 ~07:04 WIB ("Langsung terapkan P10 jadi aturan Pakem"). This is stated plainly because the 2-finding confidence threshold was NOT met: P10 comes from one Arya rebuke plus one PLN experiment, not from 2 findings with the same root cause in Pakem's own validation, as the draft itself records. The gate in `AGENTS.md` (record a finding, wait for a second finding with the same root cause, write a draft, get Arya's approval) is bypassed on that explicit order, not because the threshold was satisfied. The monthly cadence in the v2.4.1 entry (rule changes at most once a month) is likewise broken on the same order, one day after v2.4.1. The standing process is not rewritten; this release is recorded as an explicit override of it.
+
+- New section 11 Research First [Conditional: applies when what is built depends on facts outside the repo] in `CODING-RULES.md`, condensed in `CODING-RULES-mini.md`, one sentence in `CODING-RULES-nano.md` line 8 (Honest data), and a row in the `README.md` rules table. No existing section is renumbered, so all cross-references (including the 9 regression cases) keep their numbers.
+- Evidence: PLN landing rebuild, 4 Dec 2026 (`~/workspace/weblab/examples/landing-pln/` v1 vs `landing-pln-v2/`). V1 built without research: Swiss token set, no PLN blue, old motto, 7 unverified service claims. V2 after research: official colours from the PLN identity guide p. 13 (yellow #FFFF00, red #FF0000, blue #00AFF0, dark teal #035B71, bright teal #00A2B9), motto "Empower All", 7 claims retracted. Checker 8/8 and tests 21/21 in both versions, so no existing rule caught the error; only research did. Research cost: one 755-line file with a source per claim. The identity guide was read through a Scribd copy, not a file hosted on pln.co.id, so the HEX values need confirmation against the original document for absolute certainty, and the rule requires that copy status to be written down.
+- The rule: one research file per task before design-direction or code; every claim names its source plus URL and access date; claims without a source go in a NOT VERIFIED section, never guessed; colours, copy, numbers, service conditions, and channel names must trace to one line in the research file; retracted claims are recorded, not deleted silently; the report or PR carries one line (research file, claims verified, claims retracted, still unverified); when no official source is found, stop and ask Arya or mark it unverified, never guess from an old source or memory; the step is skipped in one line when the content comes purely from the repo itself. Research does not replace live verification.
+- Validation: all 9 regression cases in `memory/regression-cases/` still fail as before (manual per-case check, verdict per case recorded in the stage-2 DIFF-SUMMARY). Test suites re-run in the sandbox after the edit: `scripts/test-pakem-check.sh` 68 passed, 0 failed; `scripts/test-install.sh` 38 passed, 0 failed.
+
 ## v2.4.1, 3 Dec 2026
 
 PATCH: docs only, no rule changes. The validation experiment is published in the repo, and v2.3.1 is declared the community baseline.
