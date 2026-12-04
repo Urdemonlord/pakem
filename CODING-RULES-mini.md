@@ -1,6 +1,6 @@
-# Pakem Mini (v2.4.1)
+# Pakem Mini (v2.5.0)
 
-A short version of `CODING-RULES.md` v2.4.1. Only the rules and the Definition of Done. Where it conflicts with the full version, the full version wins. Detail, examples, and evidence are in the full version and in `examples/`.
+A short version of `CODING-RULES.md` v2.5.0. Only the rules and the Definition of Done. Where it conflicts with the full version, the full version wins. Detail, examples, and evidence are in the full version and in `examples/`.
 
 ## Soul: Ponytail [Core]
 
@@ -85,3 +85,7 @@ Application security (A1-A10, one line each; OWASP reference and examples in the
 - A8 Rate limit every auth endpoint (starting point: 5 attempts per minute per IP), with backoff and a generic error.
 - A9 Generic errors to the user, detail only to the server log; debug mode and stack traces never on in production.
 - A10 Databases and internal services are not public; the database user has least privilege.
+
+## 11. Research first [Conditional: what is built depends on facts outside the repo]
+
+Before design-direction or code, write one research file per task in the working folder. Every claim names its source plus URL and access date; a claim with no source goes in a NOT VERIFIED section, never guessed. Build only from that file: colours, copy, numbers, service conditions, and channel names must trace to one line in it. Retracted claims are recorded, not deleted silently. A third-party copy of an official document is recorded as a copy, not presented as the official source (PLN: the identity guide was read through a Scribd copy, not a file hosted on pln.co.id, so the HEX values need confirmation against the original). The report or PR carries one line: which research file, how many claims verified, how many retracted, what is still unverified. Without that line, the research is treated as not done. When no official source is found, stop at that fact and ask Arya, or mark it unverified, never guess from an old source or memory. This step does not apply when the content comes purely from the repo itself; skipping it is recorded in one line. Research answers what the facts are, live verification answers whether the build runs and renders correctly, both run.
