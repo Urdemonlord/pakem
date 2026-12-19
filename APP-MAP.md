@@ -1,4 +1,4 @@
-# APP-MAP — Pakem (rulebook, bukan app UI)
+# APP-MAP: Pakem (rulebook, bukan app UI)
 
 Tanggal: 19 Desember 2026
 Checkout: `~/workspace/pakem-p10/repo` (checkout penuh v2.5.0, cocok versi publik `Urdemonlord/pakem`; folder `pakem-*` lain adalah salinan kerja/diff versi lebih lama). Pakem tidak punya layar; peta ini memetakan dokumen dan seksi utamanya.
@@ -25,4 +25,4 @@ Checkout: `~/workspace/pakem-p10/repo` (checkout penuh v2.5.0, cocok versi publi
 
 Tidak ada backend/API dan tidak ada UI; permukaan produknya adalah dokumen di atas plus skrip checker.
 
-Aturan: agent yang mengubah UI wajib memperbarui peta ini di perubahan yang sama.
+Aturan: agent yang menambah, menghapus, atau memindah dokumen dan seksi utama wajib memperbarui peta ini di perubahan yang sama.
