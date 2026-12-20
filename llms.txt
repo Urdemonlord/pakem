@@ -23,6 +23,8 @@
 [templates/PULL_REQUEST_TEMPLATE.md](templates/PULL_REQUEST_TEMPLATE.md) - PR template with Definition of Done and Engineering Evidence format.
 [templates/LAUNCH_CHECKLIST.md](templates/LAUNCH_CHECKLIST.md) - Launch DoD checklist for a public web project. Machine items are checked by launch-web.
 [templates/PROJECT-SUPPLEMENT.md](templates/PROJECT-SUPPLEMENT.md) - Project supplement template. Records a project's exceptions and adapter choices.
+[templates/AGENT-TASK-CONTRACT.md](templates/AGENT-TASK-CONTRACT.md) - Agent task contract template. Requires, ensures, never, proof, unproven, filled in before a large agent task starts.
+[scripts/check-task-contract.py](scripts/check-task-contract.py) - Shape check for a filled agent task contract. Proves the contract was filled in, not that its promises are true.
 [templates/PRIVACY_ID.md](templates/PRIVACY_ID.md) - Indonesian privacy policy template (not legal advice).
 [templates/TERMS_ID.md](templates/TERMS_ID.md) - Indonesian terms of service template (not legal advice).
 [examples/](examples/) - Correct and incorrect examples taken from real cases.

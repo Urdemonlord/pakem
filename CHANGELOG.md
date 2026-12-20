@@ -4,6 +4,9 @@ Every meaningful change to the Pakem rules is recorded here. The format follows 
 
 ## Unreleased
 
+- New `templates/AGENT-TASK-CONTRACT.md`: one contract per large agent task, filled in before the agent starts. Sections: `requires`, `ensures`, `never`, `proof`, `unproven`. The shape is borrowed from function contracts. No rule in `CODING-RULES.md` changes.
+- New `scripts/check-task-contract.py` plus `scripts/test-check-task-contract.sh` (8 cases): shape check only. It proves the contract was filled in, not that the promises are true. That limit is stated in the template.
+
 ## v2.5.0, 4 Dec 2026
 
 MINOR: new compatible rule, no Core rule removed or reversed. Section 11 Research First: when what is built depends on facts outside the repo, write one research file per task first, with a named source plus URL and access date per claim, and build only from that file.

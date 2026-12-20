@@ -109,7 +109,7 @@ No installer? Copy `scripts/pakem-check.sh` and `scripts/launch-check.py` into t
 - `adapters/`, per-stack rules
 - `examples/`, correct and incorrect examples
 - `scripts/pakem-check.sh`, the checker, plus `scripts/launch-check.py` (the `launch-web` check), `scripts/install.sh` (the installer), `scripts/test-install.sh` (installer tests), `scripts/fixtures/` and `scripts/test-pakem-check.sh`
-- `templates/`, PR template, project supplement template, launch checklist, CI workflow
+- `templates/`, PR template, project supplement template, launch checklist, agent task contract, CI workflow
 
 ## Changing the rules
 
