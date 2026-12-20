@@ -19,8 +19,8 @@ Checkout: `~/workspace/pakem-p10/repo` (checkout penuh v2.5.0, cocok versi publi
 | FAQ dan validasi | Tanya jawab, hasil uji Pakem vs tanpa Pakem | `docs/faq.md`, `docs/validation/pakem-vs-no-pakem.md` |
 | ADR | Keputusan desain tercatat | `docs/adr/0001-finding-one-file-per-finding.md`, `docs/adr/0002-v13-changes-no-rules.md` |
 | Memori insiden | Catatan insiden dan kasus regresinya | `memory/incidents/`, `memory/regression-cases/` |
-| Template proyek | Checklist rilis, privasi, ketentuan, suplemen proyek, template PR, workflow | `templates/LAUNCH_CHECKLIST.md`, `templates/PRIVACY_ID.md`, `templates/TERMS_ID.md`, `templates/PROJECT-SUPPLEMENT.md`, `templates/PULL_REQUEST_TEMPLATE.md`, `templates/workflows/` |
-| Skrip | Install, checker aturan, launch check, dan tesnya | `scripts/install.sh`, `scripts/pakem-check.sh`, `scripts/launch-check.py`, `scripts/test-install.sh`, `scripts/test-pakem-check.sh`, `scripts/fixtures/` |
+| Template proyek | Checklist rilis, privasi, ketentuan, suplemen proyek, template PR, kontrak task agen, workflow | `templates/LAUNCH_CHECKLIST.md`, `templates/PRIVACY_ID.md`, `templates/TERMS_ID.md`, `templates/PROJECT-SUPPLEMENT.md`, `templates/PULL_REQUEST_TEMPLATE.md`, `templates/AGENT-TASK-CONTRACT.md`, `templates/workflows/` |
+| Skrip | Install, checker aturan, launch check, cek bentuk kontrak task, dan tesnya | `scripts/install.sh`, `scripts/pakem-check.sh`, `scripts/launch-check.py`, `scripts/check-task-contract.py`, `scripts/test-install.sh`, `scripts/test-pakem-check.sh`, `scripts/test-check-task-contract.sh`, `scripts/fixtures/` |
 | Lisensi | MIT | `LICENSE` |
 
 Tidak ada backend/API dan tidak ada UI; permukaan produknya adalah dokumen di atas plus skrip checker.
